@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Solución Error Git fatal detected dubious ownership in repository (safe.directory) | SoporteCero</title>
+  <meta name="description" content="Cómo solucionar el error fatal: detected dubious ownership in repository en Git al trabajar en Linux, Docker, WSL2, CI/CD o discos NTFS con chown y safe.directory.">
+  <meta name="keywords" content="Git, Linux, Docker, WSL2, CI/CD">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.html">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  
+  
+  <link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.html" />
+  <link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/error-git-detected-dubious-ownership-safe-directory.html" />
+  <link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.html" />
+  
+  <link rel="alternate" type="text/markdown" href="https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.md" title="Versión Markdown para Agentes de IA">
+  <link rel="llms-txt" href="https://soportecero.com/llms.txt">
+  
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="Solución Error Git fatal detected dubious ownership in repository (safe.directory)">
+  <meta property="og:description" content="Cómo solucionar el error fatal: detected dubious ownership in repository en Git al trabajar en Linux, Docker, WSL2, CI/CD o discos NTFS con chown y safe.directory.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.html">
+  <meta property="og:site_name" content="SoporteCero">
+  <meta property="og:image" content="https://soportecero.com/og-image.png">
+  <meta property="og:image:secure_url" content="https://soportecero.com/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SoporteCero - Cero Errores">
+  <meta property="article:published_time" content="2026-12-01">
+  <meta property="article:section" content="Web y Código">
+  <meta property="article:tag" content="Git">
+  <meta property="article:tag" content="Linux">
+  <meta property="article:tag" content="Docker">
+  <meta property="article:tag" content="WSL2">
+  <meta property="article:tag" content="CI/CD">
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Solución Error Git fatal detected dubious ownership in repository (safe.directory)">
+  <meta name="twitter:description" content="Cómo solucionar el error fatal: detected dubious ownership in repository en Git al trabajar en Linux, Docker, WSL2, CI/CD o discos NTFS con chown y safe.directory.">
+  <meta name="twitter:image" content="https://soportecero.com/og-image.png">
+  
+  <!-- Google Fonts (Inter & JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/style.css">
+  
+  <!-- Anti-FOUC Theme Script -->
+  <script>
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+  
+  <!-- JSON-LD Schema Markup -->
+  
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Solución Error Git fatal detected dubious ownership in repository (safe.directory)",
+  "description": "Cómo solucionar el error fatal: detected dubious ownership in repository en Git al trabajar en Linux, Docker, WSL2, CI/CD o discos NTFS con chown y safe.directory.",
+  "image": "https://soportecero.com/og-image.png",
+  "inLanguage": "es",
+  "category": "Web y Código",
+  "articleSection": "Web y Código",
+  "keywords": "Git, Linux, Docker, WSL2, CI/CD",
+  "proficiencyLevel": "Intermediate",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "author": {
+    "@type": "Person",
+    "@id": "https://soportecero.com/sobre-mi.html#rodolfo-castro",
+    "name": "Rodolfo Castro",
+    "jobTitle": "Fundador, Desarrollador Full-Stack & Administrador de Sistemas",
+    "url": "https://soportecero.com/sobre-mi.html",
+    "sameAs": [
+      "https://soportecero.com/sobre-mi.html",
+      "https://soportecero.com/nosotros.html#rodolfo-castro",
+      "https://www.pixeldigitaldz.online/links"
+    ]
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://soportecero.com/#organization",
+    "name": "SoporteCero",
+    "url": "https://soportecero.com/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://soportecero.com/favicon.png"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.html"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "https://soportecero.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Web y Código",
+      "item": "https://soportecero.com/categorias/web.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Solución Error Git fatal detected dubious ownership in repository (safe.directory)",
+      "item": "https://soportecero.com/articulos/error-git-detected-dubious-ownership-safe-directory.html"
+    }
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Es buena idea ejecutar git config --global --add safe.directory &#39;*&#39;?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Solo es recomendable dentro de contenedores efímeros de CI/CD o entornos desechables donde no existen otros usuarios ni repositorios no confiables. En tu equipo personal o un servidor compartido multiusuario, usar el comodín &#39;*&#39; desactiva por completo la protección contra CVE-2022-24765; es mucho más seguro añadir únicamente las rutas concretas de tus proyectos o corregir el propietario con chown."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué el error reaparece cuando uso sudo git?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque sudo cambia tu UID efectivo a 0 (root), mientras que el propietario del repositorio sigue siendo tu usuario normal (UID 1000), y además sudo carga el ~/.gitconfig de root en lugar del tuyo. Evita correr git con sudo salvo que sea estrictamente necesario."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué falla safe.directory si puse una barra / al final de la ruta?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Git compara la ruta literal normalizada sin barra final (trailing slash). Si añades /ruta/al/repo/ en lugar de /ruta/al/repo, la comparación fallará y el error seguirá apareciendo."
+      }
+    }
+  ]
+}
+  </script>
+    
+  <!-- Google AdSense Verification Code -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- Header Section -->
+  <div class="header-wrapper">
+    <header>
+      <!-- Logo Soporte Cero - Edición Ingeniería -->
+      <a href="/" class="logo group flex items-center gap-3 focus:outline-none" id="header-logo">
+        <!-- Isotipo Cero Técnico -->
+        <div class="logo-box relative flex h-9 w-9 items-center justify-center rounded-lg bg-[#10131C] border border-white/10 group-hover:border-cyan-500/50 transition-colors shadow-inner">
+          <svg class="logo-svg w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Cero Técnico Cortado '0' Centrado -->
+            <rect x="6.5" y="4.5" width="11" height="15" rx="3.5"></rect>
+            <line x1="8.5" y1="16" x2="15.5" y2="8" stroke-width="1.5"></line>
+          </svg>
+          <!-- Punto de telemetría esquina superior derecha -->
+          <span class="logo-telemetry-dot absolute -top-0.5 -right-0.5 flex h-2 w-2" aria-hidden="true">
+            <span class="logo-telemetry-dot-inner relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+          </span>
+        </div>
+
+        <!-- Logotipo Tipográfico -->
+        <div class="logo-text-group flex items-baseline tracking-tight">
+          <span class="logo-text font-sans text-lg font-bold text-slate-100 group-hover:text-white transition-colors">
+            Soporte
+          </span>
+          <span class="logo-cero font-mono text-lg font-medium text-cyan-400 ml-0.5">
+            Cero
+          </span>
+          <span class="logo-badge ml-2 hidden sm:inline-block font-mono text-[10px] font-medium uppercase tracking-widest text-zinc-500 bg-white/[0.03] border border-white/10 px-1.5 py-0.5 rounded">
+            INGENIERÍA
+          </span>
+        </div>
+      </a>
+      <nav aria-label="Navegación principal">
+        <ul>
+          <li><a href="/tools/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg><span>Calculadoras</span></a></li>
+          <li><a href="/categorias/sistemas.html">Sistemas y Servidores</a></li>
+          <li><a href="/categorias/gaming.html">Gaming Tech</a></li>
+          <li><a href="/categorias/web.html">Web y Código</a></li>
+          <li><a href="/sobre-mi.html">Sobre Mí</a></li>
+          <li><a href="/contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+      
+    <div class="lang-selector">
+      <span class="lang-active">ES</span>
+      <span class="lang-separator">|</span>
+      <a href="/en/articulos/error-git-detected-dubious-ownership-safe-directory.html" class="lang-inactive">EN</a>
+    </div>
+    
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="Cambiar tema visual" title="Cambiar tema visual">
+        <svg class="moon-icon" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.3 22h-.1c-5.5 0-10-4.5-10-10 0-4.8 3.5-8.9 8.2-9.8.5-.1 1 .2 1.1.7.1.5-.2 1-.7 1.1-3.6.7-6.2 3.9-6.2 7.7 0 4.4 3.6 8 8 8 3.8 0 7-2.6 7.7-6.2.1-.5.6-.8 1.1-.7.5.1.8.6.7 1.1-.9 4.7-5 8.2-9.8 8.2z"/>
+        </svg>
+        <svg class="sun-icon" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41zm-12.37 12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41z"/>
+        </svg>
+      </button>
+    </header>
+  </div>
+
+  <!-- Main Content Layout -->
+  <main class="main-content">
+    
+    <!-- Article Header -->
+    <article class="post-container">
+      <nav class="post-breadcrumbs" aria-label="Ruta de navegación">
+        <a href="/">INICIO</a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="/categorias/web.html">Web y Código</a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <span style="color: var(--text-secondary);">Solución Error Git fatal detected dubious ownership in repository (safe.directory)</span>
+      </nav>
+
+      <header class="post-header">
+        <span class="card-category">Web y Código</span>
+        <h1 id="post-title">Solución Error Git fatal detected dubious ownership in repository (safe.directory)</h1>
+        <div class="post-meta">
+          <span class="post-author">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+            Por <a href="../sobre-mi.html" class="author-link">Rodolfo Castro</a>
+          </span>
+          <span class="post-verified" title="Revisado y verificado en laboratorio técnico">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+            Verificado en Laboratorio
+          </span>
+          <span>
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Lectura: 6 min
+          </span>
+          <span>
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
+            </svg>
+            Actualizado: 2026-12-01
+          </span>
+        </div>
+      </header>
+
+      <!-- Main Layout: Content and Sidebar Grid -->
+      <div class="post-layout">
+        
+        <!-- Main Column -->
+        <div class="post-article">
+          <p>El error <strong><code>fatal: detected dubious ownership in repository at &#39;/ruta/del/proyecto&#39;</code></strong> aparece cuando intentas ejecutar cualquier comando de Git (<code>git status</code>, <code>git pull</code>, <code>git commit</code>) dentro de una carpeta cuyo propietario en el sistema de archivos no coincide con el usuario actual que ejecuta Git. Esta restricción fue introducida por el equipo de Git como medida de seguridad frente a la vulnerabilidad <strong>CVE-2022-24765</strong> para impedir que un repositorio ajeno ejecute configuraciones o <em>hooks</em> maliciosos heredados dentro de <code>.git/config</code>.</p>
+
+    <h2 id="entorno-de-laboratorio-y-diagnostico">Entorno de Laboratorio y Diagnóstico</h2>
+    <section class="diagnostic-console" aria-labelledby="diag-heading">
+      <div class="diagnostic-console-header">
+        <div class="diag-console-title-group">
+          <span class="diag-pulse-dot" aria-hidden="true"></span>
+          <h3 id="diagnostico-tecnico-y-causa-raiz">Diagnóstico Técnico y Causa Raíz</h3>
+        </div>
+        <span class="diag-console-badge">Laboratorio Técnico</span>
+      </div>
+      <div class="diagnostic-console-body">
+        <div class="diagnostic-cards"><div class="diag-card">
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-cause">CAUSA</span>
+            </div>
+            <div class="diag-value"><strong>Usuario actual distinto al propietario del directorio <code>.git</code> (común al usar <code>sudo</code>)</strong></div>
+          </div>
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-solution">SOLUCIÓN</span>
+            </div>
+            <div class="diag-value">Reasignar la propiedad al usuario actual con <code>sudo chown -R &quot;$USER:$USER&quot; /ruta/al/repo</code></div>
+          </div></div><div class="diag-card">
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-cause">CAUSA</span>
+            </div>
+            <div class="diag-value"><strong>Contenedor Docker o runner CI/CD montando volumen del host</strong></div>
+          </div>
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-solution">SOLUCIÓN</span>
+            </div>
+            <div class="diag-value">Declarar el repositorio como seguro con <code>git config --global --add safe.directory /app</code></div>
+          </div></div><div class="diag-card">
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-cause">CAUSA</span>
+            </div>
+            <div class="diag-value"><strong>Partición NTFS / exFAT montada en Linux (sin permisos POSIX nativos)</strong></div>
+          </div>
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-solution">SOLUCIÓN</span>
+            </div>
+            <div class="diag-value">Añadir la ruta exacta en <code>safe.directory</code> o montar el disco con <code>uid=$(id -u),gid=$(id -g)</code></div>
+          </div></div><div class="diag-card">
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-cause">CAUSA</span>
+            </div>
+            <div class="diag-value"><strong>Repositorio en Windows accedido desde WSL2 (<code>\\wsl$</code> o <code>/mnt/c</code>)</strong></div>
+          </div>
+          <div class="diag-row">
+            <div class="diag-label">
+              <span class="diag-badge diag-badge-solution">SOLUCIÓN</span>
+            </div>
+            <div class="diag-value">Registrar la ruta de montaje en WSL2 mediante <code>git config --global --add safe.directory</code></div>
+          </div></div></div>
+      </div>
+    </section>
+
+    <nav class="toc-container" aria-label="Índice de contenido">
+      <div class="toc-header">
+        <div class="toc-header-left">
+          <svg class="toc-header-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span class="toc-header-title">ÍNDICE DE CONTENIDO</span>
+        </div>
+        <span class="toc-header-badge">Índice Técnico</span>
+      </div>
+      <div class="toc-body">
+        <ul class="toc-list">
+
+        <li class="toc-item">
+          <a href="#entorno-de-laboratorio-y-diagnostico" class="toc-link">
+            <span class="toc-number">01</span>
+            <span class="toc-text">Entorno de Laboratorio y Diagnóstico</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#diagnostico-tecnico-y-causa-raiz" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">Diagnóstico Técnico y Causa Raíz</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#por-que-ocurre-detected-dubious-ownership-en-git" class="toc-link">
+            <span class="toc-number">02</span>
+            <span class="toc-text">Por Qué Ocurre detected dubious ownership en Git</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#implementacion-tecnica-paso-a-paso" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Implementación Técnica Paso a Paso</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#es-buena-idea-ejecutar-git-config-global-add-safedirectory-3939" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Es buena idea ejecutar git config --global --add safe.directory &#39;*&#39;?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-el-error-reaparece-cuando-uso-sudo-git" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué el error reaparece cuando uso sudo git?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-falla-safedirectory-si-puse-una-barra-al-final-de-la-ruta" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué falla safe.directory si puse una barra / al final de la ruta?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
+        </ul>
+      </div>
+    </nav>
+    
+    
+<hr>
+<h2 id="por-que-ocurre-detected-dubious-ownership-en-git">Por Qué Ocurre <code>detected dubious ownership</code> en Git</h2>
+<p>Antes de Git <code>2.35.2</code>, el cliente confiaba automáticamente en cualquier archivo <code>.git/config</code> que encontrara al recorrer los directorios superiores. Un atacante en un servidor compartido podía crear un repositorio en una carpeta raíz compartida (como <code>C:\</code> o <code>/tmp</code>) y esperar a que otro usuario ejecutara <code>git</code> allí para disparar comandos arbitrarios mediante <code>core.fsmonitor</code> o <code>alias</code>.</p>
+<p>Para cerrar ese vector, Git compara el <strong>UID</strong> del usuario que invoca el binario <code>git</code> con el <strong>UID propietario</strong> tanto de la carpeta raíz de trabajo como del subdirectorio <code>.git</code>. Si no coinciden:</p>
+<ol>
+<li><strong>Bloqueo total de comandos:</strong> Git detiene la ejecución antes de leer <code>.git/config</code> o <code>.git/hooks</code>.</li>
+<li><strong>Entornos afectados por diseño:</strong> En contenedores Docker (<code>root</code> leyendo código cuyo dueño es UID <code>1000</code> en el host), discos NTFS/exFAT montados como <code>root</code>, o rutas de red en <strong>WSL2</strong>, el desajuste de propietario ocurre aunque tengas permisos completos de lectura y escritura.</li>
+</ol>
+<hr>
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="implementacion-tecnica-paso-a-paso">
+          <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          Implementación Técnica Paso a Paso
+        </h2>
+<ol class="steps-list">
+
+        <li class="step-item" id="verificar-quien-es-el-propietario-real-de-la-carpeta-y-del-directorio-git">
+          <div class="step-number">1</div>
+          <div class="step-body">
+            <h4 id="verificar-quien-es-el-propietario-real-de-la-carpeta-y-del-directorio-git-heading">Paso 1: Verificar quién es el propietario real de la carpeta y del directorio .git</h4>
+            <p>Antes de aplicar excepciones globales, confirma si se trata de un simple error de permisos locales (por haber ejecutado <code>sudo git clone</code>) inspeccionando los UIDs:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-cmt"># Ver usuario actual (UID y GID)</span>
+id
+<span class="tok-cmt">
+# Comprobar el propietario actual de la carpeta y de .git</span>
+<span class="tok-kw">ls</span> <span class="tok-prop">-ld</span> . .<span class="tok-kw">git</span>
+</code></pre>
+    </div>
+    
+<p>Si la salida muestra <code>root root</code> u otro usuario en sistemas de archivos nativos (<code>ext4</code>, <code>btrfs</code>, <code>xfs</code>), la solución más limpia y segura es corregir el propietario en lugar de desactivar la protección.</p>
+          </div>
+        </li>
+        
+
+        <li class="step-item" id="corregir-la-propiedad-del-repositorio-en-linux-nativo">
+          <div class="step-number">2</div>
+          <div class="step-body">
+            <h4 id="corregir-la-propiedad-del-repositorio-en-linux-nativo-heading">Paso 2: Corregir la propiedad del repositorio en Linux nativo</h4>
+            <p>Cuando el proyecto está en un disco Linux nativo y el dueño quedó mal asignado por error (por ejemplo tras usar <code>sudo</code> o extraer un archivo tar como <code>root</code>), devuelve la propiedad a tu usuario:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">sudo</span> <span class="tok-kw">chown</span> <span class="tok-prop">-R</span> <span class="tok-str">&quot;$(id -un):$(id -gn)&quot;</span> /ruta/completa/al/repositorio
+</code></pre>
+    </div>
+    
+<p>Vuelve a ejecutar <code>git status</code> para confirmar que Git ya reconoce el repositorio sin advertencias.</p>
+          </div>
+        </li>
+        
+
+        <li class="step-item" id="registrar-la-ruta-en-safedirectory-discos-ntfs-exfat-o-wsl2">
+          <div class="step-number">3</div>
+          <div class="step-body">
+            <h4 id="registrar-la-ruta-en-safedirectory-discos-ntfs-exfat-o-wsl2-heading">Paso 3: Registrar la ruta en safe.directory (discos NTFS, exFAT o WSL2)</h4>
+            <p>En particiones compartidas NTFS/exFAT en Linux (donde <code>chown</code> no surte efecto) o al trabajar con proyectos Windows desde WSL2 (<code>/mnt/c/...</code>), autoriza explícitamente la ruta exacta del repositorio:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-cmt"># Reemplaza la ruta por la ubicación real (sin barra diagonal al final)</span>
+<span class="tok-kw">git</span> config <span class="tok-prop">--global</span> <span class="tok-prop">--add</span> safe.directory <span class="tok-cmt">&#39;/mnt/datos/proyectos/mi-repo&#39;</span>
+</code></pre>
+    </div>
+    
+<p>Si el repositorio está dentro de una ruta de red WSL (<code>//wsl.localhost/Ubuntu/home/...</code>) en Windows, usa barras inclinadas hacia adelante:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">git</span> config <span class="tok-prop">--global</span> <span class="tok-prop">--add</span> safe.directory <span class="tok-cmt">&#39;%(prefix)///wsl.localhost/Ubuntu/home/usuario/mi-repo&#39;</span>
+</code></pre>
+    </div>
+    
+<p>Para comprobar qué rutas ya tienes autorizadas en tu configuración global:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">git</span> config <span class="tok-prop">--global</span> <span class="tok-prop">--get-all</span> safe.directory
+</code></pre>
+    </div>
+          </div>
+        </li>
+        
+
+        <li class="step-item" id="configurar-safedirectory-en-docker-dockerfile-y-cicd">
+          <div class="step-number">4</div>
+          <div class="step-body">
+            <h4 id="configurar-safedirectory-en-docker-dockerfile-y-cicd-heading">Paso 4: Configurar safe.directory en Docker, Dockerfile y CI/CD</h4>
+            <p>En contenedores de compilación (GitHub Actions, GitLab Runner o imágenes Docker) donde el usuario dentro del contenedor (<code>root</code>, UID <code>0</code>) difiere del UID del host que montó el volumen:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">DOCKERFILE</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">FROM</span> node:<span class="tok-num">22</span>-alpine
+<span class="tok-kw">WORKDIR</span> /app
+<span class="tok-cmt">
+# Autoriza el directorio de trabajo dentro del contenedor efímero</span>
+<span class="tok-kw">RUN</span> git config --system --add safe.directory /app
+</code></pre>
+    </div>
+    
+<p>Si prefieres no modificar la imagen y usas <code>docker run</code> o <code>docker compose</code>, ejecuta el contenedor con tu propio UID/GID del host para evitar conflictos de dueño tanto en Git como en los archivos generados:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">docker</span> run <span class="tok-prop">--<span class="tok-kw">rm</span></span> <span class="tok-prop">-it</span> <span class="tok-prop">--user</span> <span class="tok-str">&quot;$(id -u):$(id -g)&quot;</span> <span class="tok-prop">-v</span> <span class="tok-str">&quot;$PWD:/app&quot;</span> <span class="tok-prop">-w</span> /app alpine/<span class="tok-kw">git</span> <span class="tok-prop">status</span>
+</code></pre>
+    </div>
+    
+<hr>
+          </div>
+        </li>
+        
+</ol>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="es-buena-idea-ejecutar-git-config-global-add-safedirectory-3939">¿Es buena idea ejecutar <code>git config --global --add safe.directory &#39;*&#39;</code>?</h3>
+<p>Solo es recomendable dentro de <strong>contenedores efímeros de CI/CD o entornos desechables</strong> donde no existen otros usuarios ni repositorios no confiables. En tu equipo personal o un servidor compartido multiusuario, usar el comodín <code>&#39;*&#39;</code> desactiva por completo la protección contra <strong>CVE-2022-24765</strong>; es mucho más seguro añadir únicamente las rutas concretas de tus proyectos o corregir el propietario con <code>chown</code>.</p>
+<h3 id="por-que-el-error-reaparece-cuando-uso-sudo-git">¿Por qué el error reaparece cuando uso <code>sudo git</code>?</h3>
+<p>Porque <code>sudo</code> cambia tu UID efectivo a <code>0</code> (<code>root</code>), mientras que el propietario del repositorio sigue siendo tu usuario normal (UID <code>1000</code>), y además <code>sudo</code> carga el <code>~/.gitconfig</code> de <code>root</code> en lugar del tuyo. Evita correr <code>git</code> con <code>sudo</code> salvo que sea estrictamente necesario.</p>
+<h3 id="por-que-falla-safedirectory-si-puse-una-barra-al-final-de-la-ruta">¿Por qué falla <code>safe.directory</code> si puse una barra <code>/</code> al final de la ruta?</h3>
+<p>Git compara la ruta literal normalizada sin barra final (<code>trailing slash</code>). Si añades <code>/ruta/al/repo/</code> en lugar de <code>/ruta/al/repo</code>, la comparación fallará y el error seguirá apareciendo.</p>
+<hr>
+
+
+          <!-- Prevention Callout Card -->
+          <div class="prevention-callout-card">
+            <h3 id="prev-heading">
+              <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--accent-color);">
+                <path d="M12 2L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-3z"/>
+              </svg>
+              Consejo de Prevención
+            </h3>
+            <p style="font-size: 0.95rem; margin-bottom: 0.75rem; color: var(--text-secondary); font-weight: 500;">
+              Prácticas de seguridad recomendadas:
+            </p>
+            <ul class="prevention-list">
+              <li>Nunca ejecutes <code>git clone</code>, <code>git pull</code> ni <code>git init</code> usando <code>sudo</code>; mantén todos tus repositorios bajo tu usuario estándar en <code>$HOME</code>.</li>
+<li>En sistemas con dual-boot o discos de datos NTFS montados en <code>/etc/fstab</code> en Linux, añade las opciones <code>uid=1000,gid=1000</code> en la entrada del montaje para que todos los archivos pertenezcan de forma nativa a tu usuario.</li>
+<li>En Docker Compose, configura <code>user: &quot;${UID}:${GID}&quot;</code> en tus servicios de desarrollo para evitar que archivos creados dentro del contenedor queden con dueño <code>root</code>.</li>
+            </ul>
+          </div>
+
+          <!-- Author Bio & Editorial Transparency Card -->
+          <div class="author-card" id="autor">
+            <div class="author-avatar" aria-hidden="true">RC</div>
+            <div class="author-info">
+              <div class="author-header">
+                <span class="author-role">Autor • Diseñador Web & Creador de Apps</span>
+                <h4 class="author-name"><a href="../sobre-mi.html">Rodolfo Castro</a></h4>
+              </div>
+              <p class="author-bio">
+                Diseñador web, creador de aplicaciones y fundador de SoporteCero. Especialista en desarrollo de productos digitales, interfaz de usuario y arquitectura web (<a href="https://www.pixeldigitaldz.online/links" target="_blank" rel="noopener noreferrer" style="color: var(--accent-color); text-decoration: underline;">Pixel Digital Dz</a>). Cada tutorial y solución de SoporteCero es reproducido y verificado en laboratorio técnico para ofrecer guías funcionales y actualizadas.
+              </p>
+              <div class="author-footer">
+                <a href="../nosotros.html#metodologia" class="author-action-link">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  Metodología de validación
+                </a>
+                <span class="author-sep">•</span>
+                <a href="../contacto.html" class="author-action-link">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  Reportar corrección
+                </a>
+                <span class="author-sep">•</span>
+                <a href="https://www.pixeldigitaldz.online/links" target="_blank" rel="noopener noreferrer" class="author-action-link">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                  Enlaces & Proyectos
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SC-PostBottom (Display Horizontal / Responsive, Strictly Contained) -->
+      <aside class="ad-slot-wrapper ad-slot-wrapper--post-bottom" aria-label="Publicidad">
+        <span class="ad-slot-label">Publicidad</span>
+        <div class="ad-slot-inner">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-6956525438386645"
+               data-ad-slot="6471521412"
+               data-ad-format="auto"
+               data-full-width-responsive="false"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+      </aside>
+      
+    </article>
+
+    <!-- Related Solutions Section -->
+    <section class="related-solutions-section" aria-labelledby="related-heading">
+      <h2 id="related-heading">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        Soluciones Relacionadas
+      </h2>
+      <div class="related-grid">
+        
+      <!-- Related Card: Error server certificate verification failed en Git -->
+      <article class="related-card">
+        <div class="related-card-content">
+          <div>
+            <span class="card-category" style="font-size: 0.7rem; margin-bottom: 0.5rem;">Web y Código</span>
+            <h4 class="related-card-title" style="font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3;">
+              <a href="../articulos/error-git-server-certificate-verification-failed.html" style="color: var(--text-primary); transition: color var(--transition-speed); font-weight: 700;">Error server certificate verification failed en Git</a>
+            </h4>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span class="card-tag">Git</span>
+            <span>Lectura: 3 min</span>
+          </div>
+        </div>
+      </article>
+      
+
+      <!-- Related Card: Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js -->
+      <article class="related-card">
+        <div class="related-card-content">
+          <div>
+            <span class="card-category" style="font-size: 0.7rem; margin-bottom: 0.5rem;">Web y Código</span>
+            <h4 class="related-card-title" style="font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3;">
+              <a href="../articulos/error-javascript-heap-out-of-memory-nodejs-build.html" style="color: var(--text-primary); transition: color var(--transition-speed); font-weight: 700;">Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js</a>
+            </h4>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span class="card-tag">Node.js</span>
+            <span>Lectura: 7 min</span>
+          </div>
+        </div>
+      </article>
+      
+
+      <!-- Related Card: PrismaClientInitializationError: Query engine binary could not be found -->
+      <article class="related-card">
+        <div class="related-card-content">
+          <div>
+            <span class="card-category" style="font-size: 0.7rem; margin-bottom: 0.5rem;">Web y Código</span>
+            <h4 class="related-card-title" style="font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3;">
+              <a href="../articulos/error-prisma-client-initialization-query-engine-binary.html" style="color: var(--text-primary); transition: color var(--transition-speed); font-weight: 700;">PrismaClientInitializationError: Query engine binary could not be found</a>
+            </h4>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span class="card-tag">Prisma</span>
+            <span>Lectura: 3 min</span>
+          </div>
+        </div>
+      </article>
+      
+
+      <!-- Related Card: fatal: unable to access: SSL certificate problem: unable to get local issuer certificate en Git -->
+      <article class="related-card">
+        <div class="related-card-content">
+          <div>
+            <span class="card-category" style="font-size: 0.7rem; margin-bottom: 0.5rem;">Web y Código</span>
+            <h4 class="related-card-title" style="font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3;">
+              <a href="../articulos/error-git-ssl-certificate-problem-unable-to-get-local-issuer-certificate.html" style="color: var(--text-primary); transition: color var(--transition-speed); font-weight: 700;">fatal: unable to access: SSL certificate problem: unable to get local issuer certificate en Git</a>
+            </h4>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span class="card-tag">Git</span>
+            <span>Lectura: 3 min</span>
+          </div>
+        </div>
+      </article>
+      
+
+      <!-- Related Card: Cancelar un Rebase en Git o Error 'No rebase in progress' -->
+      <article class="related-card">
+        <div class="related-card-content">
+          <div>
+            <span class="card-category" style="font-size: 0.7rem; margin-bottom: 0.5rem;">Web y Código</span>
+            <h4 class="related-card-title" style="font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3;">
+              <a href="../articulos/error-git-fatal-rebase-in-progress.html" style="color: var(--text-primary); transition: color var(--transition-speed); font-weight: 700;">Cancelar un Rebase en Git o Error 'No rebase in progress'</a>
+            </h4>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span class="card-tag">Git</span>
+            <span>Lectura: 3 min</span>
+          </div>
+        </div>
+      </article>
+      
+
+      <!-- Related Card: Error 'fatal: cannot lock ref' en Git -->
+      <article class="related-card">
+        <div class="related-card-content">
+          <div>
+            <span class="card-category" style="font-size: 0.7rem; margin-bottom: 0.5rem;">Web y Código</span>
+            <h4 class="related-card-title" style="font-size: 1rem; margin-bottom: 0.5rem; line-height: 1.3;">
+              <a href="../articulos/error-git-fatal-cannot-lock-ref-head.html" style="color: var(--text-primary); transition: color var(--transition-speed); font-weight: 700;">Error 'fatal: cannot lock ref' en Git</a>
+            </h4>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span class="card-tag">Git</span>
+            <span>Lectura: 3 min</span>
+          </div>
+        </div>
+      </article>
+      
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Section -->
+  <div class="footer-wrapper">
+    <footer>
+      <ul class="footer-nav">
+        <li><a href="/">Inicio</a></li>
+        <li><a href="/sobre-mi.html">Sobre Mí</a></li>
+        <li><a href="/nosotros.html">Sobre Nosotros</a></li>
+        <li><a href="/legal/privacidad.html">Política de Privacidad</a></li>
+        <li><a href="/legal/terminos.html">Términos de Servicio</a></li>
+        <li><a href="/legal/cookies.html">Política de Cookies</a></li>
+        <li><a href="/contacto.html">Contacto</a></li>
+        <li><a href="/servicios.html">Servicios</a></li>
+      </ul>
+      <p class="footer-disclaimer">
+        SoporteCero es un portal técnico independiente dedicado a documentar soluciones prácticas, comandos y guías de soporte para desarrolladores, administradores de sistemas y gamers. Las marcas comerciales y de software mencionadas son propiedad exclusiva de sus respectivos dueños. Las soluciones propuestas se ofrecen de forma informativa y gratuita.
+      </p>
+      <p class="footer-copyright">
+        &copy; 2026 SoporteCero. Todos los derechos reservados.
+      </p>
+    </footer>
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="../js/main.js"></script>
+</body>
+</html>

@@ -76,7 +76,6 @@
   "description": "Learn how to increase and optimize virtual memory (Swap) on Linux without rebooting. Step-by-step guide to create a swapfile, tune swappiness, and prevent OOM Killer crashes.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "en",
-  "category": "Systems & Servers",
   "articleSection": "Systems & Servers",
   "keywords": "Linux, SysAdmin, Swap, Performance, Ubuntu, Debian",
   "proficiencyLevel": "Intermediate",
@@ -161,9 +160,6 @@
 }
   </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -522,7 +518,33 @@
           <div class="step-number">4</div>
           <div class="step-body">
             <h4 id="verify-memory-allocation-heading">Step 4: Verify Memory Allocation</h4>
-            <p>Run <code>free -h</code> to verify the newly provisioned swap capacity.</p>
+            <p>Run <code>free -h</code> and <code>swapon --show</code> to verify the newly provisioned swap capacity and priority:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copy code to clipboard" data-copy-label="Copy" data-copied-label="Copied">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">free</span> <span class="tok-prop">-h</span>
+swapon <span class="tok-prop">--show</span>
+<span class="tok-kw">cat</span> /proc/sys/vm/swappiness /proc/sys/vm/vfs_cache_pressure
+</code></pre>
+    </div>
+    
+<p>If <code>fallocate -l 4G /swapfile</code> fails or <code>swapon /swapfile</code> returns <code>swapon: /swapfile: swapon failed: Invalid argument</code>, you are almost certainly running on <strong>XFS</strong>, <strong>ext4</strong> with holes, or <strong>Btrfs</strong>. On XFS/ext4 fallback cleanly to <code>dd if=/dev/zero of=/swapfile bs=1M count=4096 status=progress</code> so the blocks are contiguously zero-filled on disk. On Btrfs, create an empty file first, disable Copy-on-Write with <code>sudo chattr +C /swapfile</code> <em>before</em> writing any data to it, and then allocate with <code>dd</code> or <code>btrfs filesystem mkswapfile</code>.</p>
           </div>
         </li>
         

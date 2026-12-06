@@ -56,5 +56,25 @@ docker run -d \
   nginx:alpine
 ```
 
+## Verificación de Variables y Casos Frecuentes en CI/CD
+
+Uno de los motivos más difíciles de detectar para `docker: invalid reference format` ocurre en pipelines de GitHub Actions, GitLab CI o scripts Bash cuando una variable de entorno utilizada en el nombre de la imagen o en un volumen está vacía o contiene espacios inesperados:
+
+```bash
+# Si $IMAGE_TAG está vacía, Docker recibe "miapp:" y falla con invalid reference format
+echo "Imagen resuelta: ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG:-latest}"
+docker inspect --format='{{.Config.Image}}' mi-contenedor 2>/dev/null || true
+```
+
+Utiliza siempre valores por defecto en Bash (`${VAR:-latest}`) y encierra entre comillas dobles cualquier ruta que provenga de variables (`-v "${DATA_DIR}:/data"`). Además, recuerda que en las especificaciones OCI de Docker el nombre de la imagen solo admite minúsculas (`a-z`), dígitos (`0-9`) y separadores `.`, `_` o `-`; si pasas el nombre de una rama Git con `/` o mayúsculas (`Feature/Login`) como tag sin normalizarlo, Docker rechazará la referencia de inmediato.
+
+## Preguntas Frecuentes
+
+### ¿Por qué falla `docker run -v $(pwd):/app` si mi carpeta tiene espacios?
+En Bash o Zsh, `$(pwd)` sin comillas divide la ruta en múltiples argumentos si el nombre de la carpeta contiene espacios (por ejemplo `Proyectos Antigravity`). Al encerrarlo como `-v "$(pwd):/app"`, Docker interpreta la ruta completa como un único volumen válido.
+
+### ¿Puedo usar letras mayúsculas en el tag después de los dos puntos (`:V1`)?
+El *tag* sí admite mayúsculas y puntos después de `:`, aunque por convención se usan minúsculas. Lo que Docker prohíbe de forma estricta es cualquier letra mayúscula en el nombre del repositorio o imagen antes de `:`.
+
 ## 🛡️ Consejo de Prevención
 * Utiliza archivos `docker-compose.yml` en lugar de comandos `docker run` muy largos para evitar errores de sintaxis en terminales de diferentes sistemas operativos.

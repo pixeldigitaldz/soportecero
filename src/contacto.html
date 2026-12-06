@@ -12,22 +12,33 @@
   <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   {{hreflang}}
-  <!-- JSON-LD ContactPage Schema -->
+  <!-- JSON-LD ContactPage + BreadcrumbList Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "@id": "https://soportecero.com/contacto.html#contactpage",
-    "url": "https://soportecero.com/contacto.html",
-    "name": "Contacto y Soporte Editorial | SoporteCero",
-    "inLanguage": "es",
-    "mainEntity": {
-      "@type": "Organization",
-      "@id": "https://soportecero.com/#organization",
-      "name": "SoporteCero",
-      "url": "https://soportecero.com/",
-      "email": "contacto@soportecero.com"
-    }
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://soportecero.com/contacto.html#contactpage",
+        "url": "https://soportecero.com/contacto.html",
+        "name": "Contacto y Soporte Editorial | SoporteCero",
+        "inLanguage": "es",
+        "mainEntity": {
+          "@type": "Organization",
+          "@id": "https://soportecero.com/#organization",
+          "name": "SoporteCero",
+          "url": "https://soportecero.com/",
+          "email": "contacto@soportecero.com"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://soportecero.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Contacto", "item": "https://soportecero.com/contacto.html" }
+        ]
+      }
+    ]
   }
   </script>
   <!-- Google Fonts (Inter & JetBrains Mono) -->
@@ -188,6 +199,18 @@
           document.getElementById('contact-form').reset();
         }
       </script>
+
+      <section style="margin-top: 2.5rem; border-top: 1px solid var(--border-color); padding-top: 1.75rem;">
+        <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">Qué incluir al reportar una incidencia técnica</h2>
+        <p style="color: var(--text-secondary); font-size: 0.94rem; line-height: 1.65; margin-bottom: 0.75rem;">
+          Para reproducir tu entorno en nuestro laboratorio técnico y validar una solución fiable sin intercambios innecesarios, te recomendamos adjuntar en tu mensaje:
+        </p>
+        <ul style="color: var(--text-secondary); font-size: 0.93rem; line-height: 1.7; padding-left: 1.25rem;">
+          <li><strong>Sistema operativo y versiones exactas:</strong> distribución Linux/kernel, versión de Docker Engine, Node.js, Nginx o Proton/Mesa utilizada.</li>
+          <li><strong>Registro literal del error:</strong> salida completa del comando o traza de <code>journalctl</code>/<code>docker logs</code> omitiendo credenciales o tokens privados.</li>
+          <li><strong>URL de la guía relacionada:</strong> si estás reportando una actualización de sintaxis en un artículo de SoporteCero, incluye el enlace exacto para revisarlo y publicar la corrección con su fecha de actualización.</li>
+        </ul>
+      </section>
 
     </article>
   </main>

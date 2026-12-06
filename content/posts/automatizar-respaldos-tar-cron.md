@@ -64,6 +64,28 @@ Agrega la siguiente regla para ejecutar el empaquetado automático de seguridad 
 0 2 * * * /usr/bin/bash /home/usuario/auto_backup.sh >> /home/usuario/auto_backup.log 2>&1
 ```
 
+## Verificación del Respaldo y Prueba de Restauración
+
+Un respaldo que nunca se ha probado no garantiza recuperación en producción. Ejecuta manualmente el script una vez y verifica que el archivo `.tar.gz` resultante es legible y contiene la estructura de directorios esperada sin errores de permisos:
+
+```bash
+bash ~/auto_backup.sh
+tar -tzf /var/backups/my_app/backup_*.tar.gz | head -n 20
+tail -n 20 ~/auto_backup.log
+```
+
+Si necesitas excluir carpetas pesadas o temporales como `node_modules`, cachés o archivos `.log` para reducir el tamaño del archivo comprimido, añade la bandera `--exclude="node_modules"` antes de la ruta origen en el comando `tar`. Además, en sistemas con múltiples núcleos de CPU puedes sustituir la compresión estándar por `pigz` (`tar -I pigz -cf ...`) o `zstd` (`tar --zstd -cf ...`) para comprimir copias de varios gigabytes en una fracción del tiempo.
+
+Recuerda también comprobar periódicamente el espacio libre en disco (`df -h`) y ajustar `-mtime +30` según la capacidad real de tu unidad para evitar que un disco lleno bloquee los servicios en producción.
+
+## Preguntas Frecuentes
+
+### ¿Por qué `tar` muestra el aviso `Removing leading '/' from member names`?
+Es un comportamiento de seguridad estándar de GNU `tar` al comprimir rutas absolutas: elimina la `/` inicial para que al extraer el backup en otro servidor no sobrescribas accidentalmente carpetas reales del sistema raíz.
+
+### ¿Puedo respaldar bases de datos MySQL o SQLite activas solo con `tar`?
+No es recomendable copiar archivos vivos de bases de datos mientras reciben escrituras. Antes de invocar `tar`, genera un volcado consistente con `mysqldump`, `pg_dump` o `sqlite3 ... ".backup"` y comprime ese dump resultante.
+
 ## 🛡️ Consejo de Prevención
 
 Prácticas de seguridad recomendadas:

@@ -12,22 +12,33 @@
   <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   {{hreflang}}
-  <!-- JSON-LD ContactPage Schema -->
+  <!-- JSON-LD ContactPage + BreadcrumbList Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "@id": "https://soportecero.com/en/contact.html#contactpage",
-    "url": "https://soportecero.com/en/contact.html",
-    "name": "Contact & Editorial Support | SoporteCero",
-    "inLanguage": "en",
-    "mainEntity": {
-      "@type": "Organization",
-      "@id": "https://soportecero.com/#organization",
-      "name": "SoporteCero",
-      "url": "https://soportecero.com/",
-      "email": "contacto@soportecero.com"
-    }
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://soportecero.com/en/contact.html#contactpage",
+        "url": "https://soportecero.com/en/contact.html",
+        "name": "Contact & Editorial Support | SoporteCero",
+        "inLanguage": "en",
+        "mainEntity": {
+          "@type": "Organization",
+          "@id": "https://soportecero.com/#organization",
+          "name": "SoporteCero",
+          "url": "https://soportecero.com/",
+          "email": "contacto@soportecero.com"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://soportecero.com/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Contact", "item": "https://soportecero.com/en/contact.html" }
+        ]
+      }
+    ]
   }
   </script>
   <!-- Google Fonts (Inter & JetBrains Mono) -->
@@ -188,6 +199,18 @@
           document.getElementById('contact-form').reset();
         }
       </script>
+
+      <section style="margin-top: 2.5rem; border-top: 1px solid var(--border-color); padding-top: 1.75rem;">
+        <h2 style="font-size: 1.2rem; margin-bottom: 0.75rem;">What to include when reporting a technical issue</h2>
+        <p style="color: var(--text-secondary); font-size: 0.94rem; line-height: 1.65; margin-bottom: 0.75rem;">
+          To reproduce your setup in our technical lab and deliver a reliable fix on the first reply, please include the following environment details in your message:
+        </p>
+        <ul style="color: var(--text-secondary); font-size: 0.93rem; line-height: 1.7; padding-left: 1.25rem;">
+          <li><strong>OS &amp; runtime versions:</strong> Linux distro and kernel, Docker Engine, Node.js, Nginx, or Proton/Mesa version.</li>
+          <li><strong>Exact error output:</strong> full terminal error or <code>journalctl</code>/<code>docker logs</code> snippet with any API keys or private credentials redacted.</li>
+          <li><strong>Reference guide URL:</strong> if you are reporting deprecated flags or syntax changes in an existing SoporteCero article, share the URL so we can update and re-verify the guide.</li>
+        </ul>
+      </section>
 
     </article>
   </main>

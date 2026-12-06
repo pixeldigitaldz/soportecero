@@ -12,26 +12,37 @@
   <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   {{hreflang}}
-  <!-- JSON-LD Service Schema -->
+  <!-- JSON-LD Service + BreadcrumbList Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": "https://soportecero.com/servicios.html#service",
-    "name": "Servicios de Soporte Técnico y Administración de Sistemas",
-    "url": "https://soportecero.com/servicios.html",
-    "description": "Servicios profesionales de soporte técnico, administración de servidores Linux, contenedores Docker y optimización gaming en Linux.",
-    "provider": {
-      "@type": "Organization",
-      "@id": "https://soportecero.com/#organization",
-      "name": "SoporteCero",
-      "url": "https://soportecero.com/"
-    },
-    "serviceType": [
-      "Soporte y Sysadmin Linux",
-      "Orquestación Docker y Nginx",
-      "Optimización Gaming en Linux",
-      "Desarrollo Web y Código"
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": "https://soportecero.com/servicios.html#service",
+        "name": "Servicios de Soporte Técnico y Administración de Sistemas",
+        "url": "https://soportecero.com/servicios.html",
+        "description": "Servicios profesionales de soporte técnico, administración de servidores Linux, contenedores Docker y optimización gaming en Linux.",
+        "provider": {
+          "@type": "Organization",
+          "@id": "https://soportecero.com/#organization",
+          "name": "SoporteCero",
+          "url": "https://soportecero.com/"
+        },
+        "serviceType": [
+          "Soporte y Sysadmin Linux",
+          "Orquestación Docker y Nginx",
+          "Optimización Gaming en Linux",
+          "Desarrollo Web y Código"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://soportecero.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Servicios", "item": "https://soportecero.com/servicios.html" }
+        ]
+      }
     ]
   }
   </script>
@@ -41,9 +52,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -158,6 +166,18 @@
             Mitigación de errores CORS en plantillas de comercio (Shopify, WordPress), renovación forzada de certificados SSL con Certbot/Let's Encrypt y depuración de dependencias de node_modules e integraciones de bases de datos relacionales.
           </p>
         </div>
+      </div>
+
+      <div style="margin-top: 2.5rem; border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; background-color: var(--card-bg);">
+        <h2 style="margin-top: 0; margin-bottom: 0.75rem; font-size: 1.25rem;">Metodología de Diagnóstico y Alcance Técnico</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.65; margin-bottom: 0.75rem;">
+          Cada intervención parte de una auditoría reproducible en entorno controlado: recopilación de logs (<code>journalctl</code>, <code>docker logs</code>, trazas de Nginx o perfiles de rendimiento Vulkan/Mesa), aislamiento de variables y validación previa a cualquier cambio en producción.
+        </p>
+        <ul style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.7;">
+          <li><strong>Auditoría de infraestructura y contenedores:</strong> revisión de redes Docker aisladas, permisos UID/GID en volúmenes persistentes, políticas de swap/OOM y cabeceras de proxy inverso.</li>
+          <li><strong>Rendimiento web y Core Web Vitals:</strong> diagnóstico de cuellos de botella en Vite, React, Next.js, Node.js, caché HTTP en Cloudflare y optimización de renderizado crítico.</li>
+          <li><strong>Soporte de escritorio y gaming en Linux:</strong> ajuste de PipeWire, shaders DXVK/VKD3D, sincronización explícita en Wayland y refrigeración/throttling en SBC como Raspberry Pi 5.</li>
+        </ul>
       </div>
 
       <div style="margin-top: 3rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2rem;">

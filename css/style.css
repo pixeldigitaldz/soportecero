@@ -2326,21 +2326,25 @@ td :not(pre) > code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
   min-height: 44px; /* Touch target size */
   min-width: 120px;
   transition: all var(--transition-speed) ease;
 }
 
-.pagination-controls .nav-btn:hover:not(:disabled) {
+.pagination-controls .nav-btn:hover:not(:disabled):not(.disabled) {
   border-color: var(--accent-color);
   color: var(--accent-color);
   box-shadow: 0 0 12px rgba(14, 165, 233, 0.15);
 }
 
-.pagination-controls .nav-btn:disabled {
+.pagination-controls .nav-btn:disabled,
+.pagination-controls .nav-btn.disabled {
   opacity: 0.4;
   cursor: not-allowed;
   filter: grayscale(1);
+  pointer-events: none;
 }
 
 #page-indicator {
@@ -3060,8 +3064,9 @@ td :not(pre) > code {
   min-height: 100px;
 }
 
-.ad-slot-wrapper--in-article .ad-slot-inner {
-  min-height: 120px;
+.ad-slot-wrapper--in-article .ad-slot-inner,
+.ad-slot-wrapper--post-bottom .ad-slot-inner {
+  min-height: 250px;
 }
 
 .ad-slot-inner ins.adsbygoogle {
@@ -3079,11 +3084,6 @@ td :not(pre) > code {
   height: revert;
   display: block;
   margin: 0 auto;
-}
-
-/* Collapse empty containers cleanly when AdSense has no fill */
-.ad-slot-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
-  display: none !important;
 }
 
 @media (max-width: 768px) {

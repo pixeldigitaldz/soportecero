@@ -73,7 +73,6 @@
   "description": "¿Te has quedado atrapado en medio de un rebase de Git o aparece el error 'No rebase in progress'? Solución paso a paso para abortar rebase.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Web y Código",
   "articleSection": "Web y Código",
   "keywords": "Git, GitHub, DevOps",
   "proficiencyLevel": "Intermediate",
@@ -133,10 +132,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué diferencia hay entre git rebase --abort y git rebase --quit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "git rebase --abort detiene el rebase y revierte todos los archivos de tu rama exactamente al commit previo a iniciar la operación. git rebase --quit únicamente elimina la metadata de rebase en curso sin tocar los cambios ya aplicados en el directorio de trabajo."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué Git dice No rebase in progress si la terminal muestra (REBASE)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ocurre cuando un editor, IDE o cierre abrupto deja vacío o corrupto el archivo .git/rebase-merge/head-name mientras la carpeta sigue existiendo. Borrar .git/rebase-merge y .git/rebase-apply resuelve el bloqueo de inmediato."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -356,27 +376,43 @@
         </ul>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-del-estado-del-repositorio" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación del Estado del Repositorio</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#que-diferencia-hay-entre-git-rebase-abort-y-git-rebase-quit" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Qué diferencia hay entre git rebase --abort y git rebase --quit?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-git-dice-no-rebase-in-progress-si-la-terminal-muestra-rebase" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué Git dice No rebase in progress si la terminal muestra (REBASE)?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="como-resolver-o-abortar-un-rebase-de-git-paso-a-paso">🚀 Cómo resolver o abortar un Rebase de Git paso a paso</h2>
 <h3 id="paso-1-abortar-el-proceso-de-rebase-limpiamente">Paso 1: Abortar el proceso de Rebase limpiamente</h3>
 <p>Si deseas deshacer todas las modificaciones intermedias y restaurar tu rama exactamente como estaba antes de iniciar el rebase:</p>
@@ -487,6 +523,55 @@
     
 </li>
 </ol>
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-del-estado-del-repositorio">Verificación del Estado del Repositorio</h2>
+<p>Una vez abortado o completado el rebase, confirma que el árbol de trabajo y las referencias internas de Git han quedado limpias:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">git</span> <span class="tok-prop">status</span>
+<span class="tok-kw">ls</span> <span class="tok-prop">-la</span> .<span class="tok-kw">git</span>/ | <span class="tok-kw">grep</span> rebase
+</code></pre>
+    </div>
+    
+<p>La salida de <code>git status</code> no debe mostrar mensajes como <code>interactive rebase in progress</code> ni <code>You are currently rebasing branch</code>, y el segundo comando no debe listar los directorios <code>.git/rebase-merge</code> ni <code>.git/rebase-apply</code>.</p>
+<p>Si ejecutaste <code>git rebase --abort</code> por error y necesitas recuperar el punto exacto en el que estabas antes de abortar, Git conserva un registro completo de cada movimiento de <code>HEAD</code> durante al menos 30 días en el reflog. Ejecuta <code>git reflog</code> para localizar el hash anterior al rebase y restáuralo mediante <code>git reset --hard &lt;hash&gt;</code> o creando una rama de respaldo con <code>git branch rescate &lt;hash&gt;</code>.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="que-diferencia-hay-entre-git-rebase-abort-y-git-rebase-quit">¿Qué diferencia hay entre <code>git rebase --abort</code> y <code>git rebase --quit</code>?</h3>
+<p><code>git rebase --abort</code> detiene el rebase y revierte todos los archivos de tu rama exactamente al commit previo a iniciar la operación. <code>git rebase --quit</code> únicamente elimina la metadata de rebase en curso sin tocar los cambios ya aplicados en el directorio de trabajo.</p>
+<h3 id="por-que-git-dice-no-rebase-in-progress-si-la-terminal-muestra-rebase">¿Por qué Git dice <code>No rebase in progress</code> si la terminal muestra <code>(REBASE)</code>?</h3>
+<p>Ocurre cuando un editor, IDE o cierre abrupto deja vacío o corrupto el archivo <code>.git/rebase-merge/head-name</code> mientras la carpeta sigue existiendo. Borrar <code>.git/rebase-merge</code> y <code>.git/rebase-apply</code> resuelve el bloqueo de inmediato.</p>
 
 
           <!-- Prevention Callout Card -->

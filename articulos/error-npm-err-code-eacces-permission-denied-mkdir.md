@@ -67,6 +67,27 @@ nvm install --lts
 nvm use --lts
 ```
 
+## Verificación y Casos Especiales
+
+Una vez reconfigurado el prefijo o migrado a NVM, confirma que `npm` ya no intenta escribir en `/usr/local/lib/node_modules`:
+
+```bash
+npm config get prefix
+which node && which npm
+```
+
+La ruta devuelta debe apuntar dentro de tu carpeta `$HOME` (por ejemplo `/home/tu-usuario/.npm-global` o `/home/tu-usuario/.nvm/versions/node/...`). Si trabajas con herramientas ejecutadas puntualmente (`npx create-next-app`, `firebase-tools`), ten presente que `npx` guarda binarios temporales en `~/.npm/_npx`; si anteriormente ejecutaste `sudo npx`, limpia o corrige la propiedad de `~/.npm` antes de continuar.
+
+En entornos CI/CD o contenedores Docker donde no existe sesión interactiva de usuario, evita modificar `~/.bashrc` y define directamente la variable de entorno `NPM_CONFIG_PREFIX=/home/node/.npm-global` junto a `PATH=/home/node/.npm-global/bin:$PATH` en el `Dockerfile`.
+
+## Preguntas Frecuentes
+
+### ¿Por qué ocurre EACCES aunque sea el único usuario de mi PC?
+Porque las distribuciones Linux instalan los paquetes de sistema de Node.js bajo `/usr/local` o `/usr`, directorios protegidos por `root`. Aunque tengas cuenta de administrador, tu shell normal no posee permisos de escritura sobre esas rutas sin escalar privilegios.
+
+### ¿Es mejor cambiar el prefix de npm o usar NVM?
+Usar NVM es preferible si mantienes múltiples proyectos con distintas versiones de Node.js (por ejemplo Node 18 y Node 22). Cambiar el `prefix` a `~/.npm-global` es ideal cuando usas una única instalación del sistema y solo necesitas instalar CLI globales sin `sudo`.
+
 ## 🛡️ Consejo de Prevención
 * Evita ejecutar `sudo npm install -g` bajo cualquier circunstancia.
 * Si por error usaste `sudo npm` anteriormente y corrompiste los permisos de tu carpeta `~/.npm`, restaura el propietario con:

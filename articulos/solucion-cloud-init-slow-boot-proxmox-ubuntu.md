@@ -65,5 +65,26 @@ Aplica la configuración con:
 sudo netplan apply
 ```
 
+## Verificación del Tiempo de Arranque y Casos Cloud
+
+Tras desactivar `cloud-init` o marcar la interfaz secundaria como opcional en Netplan, reinicia la máquina virtual y mide la mejora real en el arranque:
+
+```bash
+systemd-analyze
+systemd-analyze critical-chain
+```
+
+Un tiempo total saludable en una VM Ubuntu Server sobre SSD/NVMe suele bajar de 120–180 segundos a menos de 10–15 segundos. Si sigues observando demoras en `systemd-networkd-wait-online.service`, puedes limitarlo con un timeout explícito (por ejemplo `--timeout=5`) editando su unidad drop-in con `sudo systemctl edit systemd-networkd-wait-online.service` o deshabilitándolo si tus servicios no dependen de que todas las interfaces secundarias levanten antes del login.
+
+En entornos donde necesites conservar `cloud-init` activo (por ejemplo para clonar máquinas automáticamente en Proxmox con distintos hostnames y claves SSH), no crees `/etc/cloud/cloud-init.disabled`. En su lugar, limita los *datasources* en `/etc/cloud/cloud.cfg.d/99_pve.cfg` dejando únicamente `datasource_list: [ NoCloud, ConfigDrive ]` para evitar que pierda minutos consultando servidores de metadatos de AWS/OpenStack inexistentes.
+
+## Preguntas Frecuentes
+
+### ¿Desactivar `cloud-init` rompe la red o el acceso SSH de la VM?
+No, siempre y cuando tu configuración de Netplan (`/etc/netplan/*.yaml`) y tus claves en `~/.ssh/authorized_keys` ya existan en disco. Solo dejarán de aplicarse cambios enviados desde la pestaña Cloud-Init de Proxmox en futuros reinicios.
+
+### ¿Qué pasa si tengo dos interfaces de red (`eth0` y `eth1`) y solo una tiene cable o DHCP?
+Si `eth1` no tiene `optional: true` en Netplan, `systemd-networkd-wait-online` bloqueará el arranque hasta agotar el timeout de 120 segundos esperando una IP por DHCP en esa segunda interfaz.
+
 ## 🛡️ Consejo de Prevención
 * En plantillas de Proxmox (*Templates*), configura correctamente la pestaña **Cloud-Init** asignando IP y gateway estáticos antes de convertir la VM en plantilla.

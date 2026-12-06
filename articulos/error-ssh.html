@@ -73,7 +73,6 @@
   "description": "Aprende cómo solucionar el error SSH connection refused en el puerto 22 en Linux. Diagnóstico rápido de sshd caído, reglas de firewall ufw/iptables y puertos bloqueados.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Sistemas y Servidores",
   "articleSection": "Sistemas y Servidores",
   "keywords": "SSH, Linux, Firewall",
   "proficiencyLevel": "Intermediate",
@@ -133,10 +132,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué diferencia hay entre Connection refused y Connection timed out en SSH?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Connection refused significa que el paquete llegó al servidor pero ningún servicio escuchaba en ese puerto (o el firewall respondió con rechazo activo REJECT). Connection timed out indica que los paquetes se están descartando silenciosamente (DROP) en un firewall intermedio, security group cloud o IP incorrecta."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué en Ubuntu 24.04 el servicio se llama ssh y usa ssh.socket?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ubuntu 24.04 utiliza systemd socket activation por defecto mediante ssh.socket. Si cambias el puerto en /etc/ssh/sshd_config, debes ejecutar sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ssh.socket para que el nuevo puerto entre en vigor."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -330,27 +350,43 @@
           </a>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-de-red-local-puertos-y-fail2ban" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación de Red Local, Puertos y Fail2Ban</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#que-diferencia-hay-entre-connection-refused-y-connection-timed-out-en-ssh" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Qué diferencia hay entre Connection refused y Connection timed out en SSH?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-en-ubuntu-2404-el-servicio-se-llama-ssh-y-usa-sshsocket" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué en Ubuntu 24.04 el servicio se llama ssh y usa ssh.socket?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="implementacion-tecnica-paso-a-paso">
           <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -506,6 +542,58 @@
         </li>
         
 </ol>
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-de-red-local-puertos-y-fail2ban">Verificación de Red Local, Puertos y Fail2Ban</h2>
+<p>Si tras confirmar que <code>sshd</code> está activo y el firewall local permite el puerto configurado el error <code>Connection refused</code> o <code>Connection timed out</code> persiste, realiza estas tres comprobaciones adicionales desde la consola del servidor y desde tu equipo cliente:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-cmt"># 1. Confirmar en el servidor en qué IP y puerto está escuchando sshd</span>
+<span class="tok-kw">sudo</span> <span class="tok-kw">ss</span> <span class="tok-prop">-tulpn</span> | <span class="tok-kw">grep</span> sshd
+<span class="tok-cmt">
+# 2. Probar la conectividad TCP desde tu equipo cliente con detalle verbose</span>
+<span class="tok-kw">ssh</span> <span class="tok-prop">-vvv</span> <span class="tok-prop">-p</span> <span class="tok-num">22</span> usuario@tu-<span class="tok-kw">ip</span>-servidor
+</code></pre>
+    </div>
+    
+<p>Si <code>ss -tulpn</code> muestra que <code>sshd</code> escucha únicamente en <code>127.0.0.1:22</code> o en una interfaz VPN específica, revisa la directiva <code>ListenAddress</code> dentro de <code>/etc/ssh/sshd_config</code> (y los archivos en <code>/etc/ssh/sshd_config.d/*.conf</code> en Ubuntu 22.04/24.04).</p>
+<p>Asimismo, si tu servidor cuenta con <strong>Fail2Ban</strong> o <strong>CrowdSec</strong>, es muy habitual que múltiples intentos fallidos de contraseña bloqueen temporalmente tu propia IP pública devolviendo rechazo inmediato o timeout. Puedes comprobar si tu IP fue bloqueada con <code>sudo fail2ban-client status sshd</code> y desbloquearla con <code>sudo fail2ban-client set sshd unbanip TU_IP</code>.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="que-diferencia-hay-entre-connection-refused-y-connection-timed-out-en-ssh">¿Qué diferencia hay entre <code>Connection refused</code> y <code>Connection timed out</code> en SSH?</h3>
+<p><code>Connection refused</code> significa que el paquete llegó al servidor pero ningún servicio escuchaba en ese puerto (o el firewall respondió con rechazo activo <code>REJECT</code>). <code>Connection timed out</code> indica que los paquetes se están descartando silenciosamente (<code>DROP</code>) en un firewall intermedio, security group cloud o IP incorrecta.</p>
+<h3 id="por-que-en-ubuntu-2404-el-servicio-se-llama-ssh-y-usa-sshsocket">¿Por qué en Ubuntu 24.04 el servicio se llama <code>ssh</code> y usa <code>ssh.socket</code>?</h3>
+<p>Ubuntu 24.04 utiliza <em>systemd socket activation</em> por defecto mediante <code>ssh.socket</code>. Si cambias el puerto en <code>/etc/ssh/sshd_config</code>, debes ejecutar <code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart ssh.socket</code> para que el nuevo puerto entre en vigor.</p>
 
 
           <!-- Prevention Callout Card -->

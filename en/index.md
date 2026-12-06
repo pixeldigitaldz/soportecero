@@ -6,13 +6,13 @@ SoporteCero (https://soportecero.com) es una base de conocimiento técnico orien
 
 ## Categorías Principales
 
-- [Sistemas y Servidores](https://soportecero.com/?cat=sistemas): Solución a errores de Docker, Nginx, Linux, Proxmox, SSH, Systemd, Btrfs y almacenamiento.
-- [Gaming Tech](https://soportecero.com/?cat=gaming): Diagnóstico de caídas de FPS, crashes de Proton/Wine, VKD3D, DXVK, Steam Deck, Gamescope y drivers GPU en Linux.
-- [Web y Código](https://soportecero.com/?cat=web): Resolución de bugs de TypeScript, Node.js, React, Next.js, Vite, Git, CORS, bases de datos y APIs.
+- [Sistemas y Servidores](https://soportecero.com/categorias/sistemas.html): Solución a errores de Docker, Nginx, Linux, Proxmox, SSH, Systemd, Btrfs y almacenamiento.
+- [Gaming Tech](https://soportecero.com/categorias/gaming.html): Diagnóstico de caídas de FPS, crashes de Proton/Wine, VKD3D, DXVK, Steam Deck, Gamescope y drivers GPU en Linux.
+- [Web y Código](https://soportecero.com/categorias/web.html): Resolución de bugs de TypeScript, Node.js, React, Next.js, Vite, Git, CORS, bases de datos y APIs.
 
 ## Calculadoras Interactivas y Simuladores (/tools/)
 
-- [Finanzas Pro Hub — Suite de Calculadoras](https://soportecero.com/tools/index.html): Portal central de herramientas financieras y cotizadores interactivos para desarrolladores, freelancers y e-commerce.
+- [Finanzas Pro Hub — Suite de Calculadoras](https://soportecero.com/tools/): Portal central de herramientas financieras y cotizadores interactivos para desarrolladores, freelancers y e-commerce.
 - [Calculadora de Comisiones PayPal, Stripe, Wise y Binance](https://soportecero.com/tools/comisiones-pasarelas-pago.html): Cálculo directo e inverso de retenciones y spread cambiario en pasarelas de pago internacionales.
 - [Calculadora de Tarifa por Hora Freelance y Cotizador PDF](https://soportecero.com/tools/tarifa-hora-freelance.html): Cálculo de tarifa horaria mínima rentable y generación de propuestas formales en PDF en 1 clic.
 - [Calculadora de ROAS de Punto de Equilibrio y Max CPA](https://soportecero.com/tools/calculadora-roas-ecommerce.html): Simulador de rentabilidad publicitaria para Meta Ads, Google Ads y TikTok Ads descontando COGS y logística.

@@ -54,6 +54,30 @@ sudo firewall-cmd --permanent --add-service=ssh
 sudo firewall-cmd --reload
 ```
 
+## Verificación de Red Local, Puertos y Fail2Ban
+
+Si tras confirmar que `sshd` está activo y el firewall local permite el puerto configurado el error `Connection refused` o `Connection timed out` persiste, realiza estas tres comprobaciones adicionales desde la consola del servidor y desde tu equipo cliente:
+
+```bash
+# 1. Confirmar en el servidor en qué IP y puerto está escuchando sshd
+sudo ss -tulpn | grep sshd
+
+# 2. Probar la conectividad TCP desde tu equipo cliente con detalle verbose
+ssh -vvv -p 22 usuario@tu-ip-servidor
+```
+
+Si `ss -tulpn` muestra que `sshd` escucha únicamente en `127.0.0.1:22` o en una interfaz VPN específica, revisa la directiva `ListenAddress` dentro de `/etc/ssh/sshd_config` (y los archivos en `/etc/ssh/sshd_config.d/*.conf` en Ubuntu 22.04/24.04).
+
+Asimismo, si tu servidor cuenta con **Fail2Ban** o **CrowdSec**, es muy habitual que múltiples intentos fallidos de contraseña bloqueen temporalmente tu propia IP pública devolviendo rechazo inmediato o timeout. Puedes comprobar si tu IP fue bloqueada con `sudo fail2ban-client status sshd` y desbloquearla con `sudo fail2ban-client set sshd unbanip TU_IP`.
+
+## Preguntas Frecuentes
+
+### ¿Qué diferencia hay entre `Connection refused` y `Connection timed out` en SSH?
+`Connection refused` significa que el paquete llegó al servidor pero ningún servicio escuchaba en ese puerto (o el firewall respondió con rechazo activo `REJECT`). `Connection timed out` indica que los paquetes se están descartando silenciosamente (`DROP`) en un firewall intermedio, security group cloud o IP incorrecta.
+
+### ¿Por qué en Ubuntu 24.04 el servicio se llama `ssh` y usa `ssh.socket`?
+Ubuntu 24.04 utiliza *systemd socket activation* por defecto mediante `ssh.socket`. Si cambias el puerto en `/etc/ssh/sshd_config`, debes ejecutar `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket` para que el nuevo puerto entre en vigor.
+
 ## 🛡️ Consejo de Prevención
 Prácticas de seguridad recomendadas para SSH:
 * No uses el puerto 22 por defecto en servidores de producción expuestos a internet.

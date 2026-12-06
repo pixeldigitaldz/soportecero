@@ -73,7 +73,6 @@
   "description": "Evita el uso peligroso de sudo al instalar dependencias de Node.js reconfigurando NPM para guardar paquetes en tu directorio de usuario.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Web y Código",
   "articleSection": "Web y Código",
   "keywords": "NPM, NodeJS, Linux",
   "proficiencyLevel": "Intermediate",
@@ -133,10 +132,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué diferencia hay entre corregir ~/.npm-global y usar nvm?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Reconfigurar prefix en ~/.npm-global resuelve el problema en instalaciones de Node.js del sistema (apt, pacman, brew), mientras que nvm aísla por completo tanto los binarios de Node como los paquetes globales por versión dentro de ~/.nvm."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué falla también npx con errores de permisos?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque npx descarga paquetes temporales dentro de ~/.npm/_npx. Si esa carpeta se creó con sudo, cualquier invocación posterior de npx fallará hasta ejecutar sudo chown -R $USER:$USER ~/.npm."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -330,27 +350,43 @@
           </a>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-de-rutas-y-casos-en-proyectos-locales" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación de Rutas y Casos en Proyectos Locales</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#que-diferencia-hay-entre-corregir-npm-global-y-usar-nvm" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Qué diferencia hay entre corregir ~/.npm-global y usar nvm?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-falla-tambien-npx-con-errores-de-permisos" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué falla también npx con errores de permisos?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="implementacion-tecnica-paso-a-paso">
           <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -460,6 +496,55 @@
         </li>
         
 </ol>
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-de-rutas-y-casos-en-proyectos-locales">Verificación de Rutas y Casos en Proyectos Locales</h2>
+<p>Confirma que la configuración quedó persistida y que los binarios globales se resuelven desde tu carpeta de usuario:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">npm</span> config get prefix
+<span class="tok-kw">echo</span> $PATH | tr <span class="tok-cmt">&#39;:&#39; &#39;\n&#39; | grep npm-global</span>
+</code></pre>
+    </div>
+    
+<p>Si el error <code>EACCES</code> no ocurre al instalar paquetes globales sino dentro de la carpeta <code>node_modules</code> de un proyecto específico, significa que en algún momento ejecutaste <code>sudo npm install</code> dentro del repositorio y los archivos locales quedaron con propietario <code>root</code>. Para repararlo sin reinstalar todo el sistema, ejecuta <code>sudo chown -R $(id -u):$(id -g) node_modules package-lock.json</code> en la raíz del proyecto, borra la carpeta bloqueada con <code>rm -rf node_modules</code> y vuelve a ejecutar <code>npm ci</code> o <code>npm install</code> con tu usuario normal.</p>
+<p>Asimismo, si trabajas dentro de WSL2 en Windows o sobre volúmenes montados con Docker, asegúrate de que el proyecto esté en el sistema de archivos nativo Linux (<code>/home/...</code>) y no en <code>/mnt/c/</code>, donde la traducción de permisos NTFS suele causar fallos en enlaces simbólicos de <code>node_modules/.bin</code>.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="que-diferencia-hay-entre-corregir-npm-global-y-usar-nvm">¿Qué diferencia hay entre corregir <code>~/.npm-global</code> y usar <code>nvm</code>?</h3>
+<p>Reconfigurar <code>prefix</code> en <code>~/.npm-global</code> resuelve el problema en instalaciones de Node.js del sistema (<code>apt</code>, <code>pacman</code>, <code>brew</code>), mientras que <code>nvm</code> aísla por completo tanto los binarios de Node como los paquetes globales por versión dentro de <code>~/.nvm</code>.</p>
+<h3 id="por-que-falla-tambien-npx-con-errores-de-permisos">¿Por qué falla también <code>npx</code> con errores de permisos?</h3>
+<p>Porque <code>npx</code> descarga paquetes temporales dentro de <code>~/.npm/_npx</code>. Si esa carpeta se creó con <code>sudo</code>, cualquier invocación posterior de <code>npx</code> fallará hasta ejecutar <code>sudo chown -R $USER:$USER ~/.npm</code>.</p>
 
 
           <!-- Prevention Callout Card -->

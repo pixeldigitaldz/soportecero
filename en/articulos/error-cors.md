@@ -95,6 +95,12 @@ curl -I -X OPTIONS https://api.yourdomain.com/data \
   -H "Access-Control-Request-Method: POST"
 ```
 
+## Production Verification & Proxy Header Duplication
+
+When debugging CORS in production behind Nginx, Cloudflare, or an API Gateway, watch out for **duplicate `Access-Control-Allow-Origin` headers**. If both your Express/FastAPI backend *and* Nginx add `Access-Control-Allow-Origin`, browsers reject the response with `The 'Access-Control-Allow-Origin' header contains multiple values '..., ...', but only one is allowed`.
+
+Verify the final response headers with `curl -i` (not `-I`, or test both `OPTIONS` and `GET`) and ensure only one layer owns CORS headers. Additionally, whenever your server responds dynamically based on an allowed-origins list, always include `Vary: Origin` so intermediate caches do not cache one origin's header and serve it to another domain.
+
 ## 🛡️ Prevention Advice
 - **Avoid wildcard (*) with authenticated requests:** Browsers strictly reject responses containing `Access-Control-Allow-Origin: *` when `credentials: 'include'` is requested.
 - **Configure CORS at the server level:** CORS cannot be bypassed or configured from client-side JavaScript alone.

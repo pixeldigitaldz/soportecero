@@ -45,6 +45,27 @@ sudo systemctl status cron   # En Debian/Ubuntu
 sudo systemctl status crond  # En Arch/RHEL/CentOS
 ```
 
+## Verificación en Logs del Sistema y Errores Silenciosos
+
+Si el demonio está activo pero la tarea sigue sin reflejar resultados, inspecciona directamente los registros del sistema para confirmar si Cron intentó lanzar la línea y qué código o error devolvió:
+
+```bash
+grep CRON /var/log/syslog | tail -n 20      # Ubuntu / Debian
+sudo journalctl -u cronie -n 30 --no-pager  # Arch / CachyOS / Fedora
+```
+
+Tres fallos clásicos explican la mayoría de los trabajos que no arrancan en Cron: primero, olvidar el **salto de línea vacío al final del archivo** (`crontab -e`), lo que provoca que Cron ignore la última regla; segundo, incluir el carácter `%` sin escapar (`\%`) dentro de comandos como `date +%Y-%m-%d` (Cron interpreta `%` como nueva línea a menos que escribas `date +\%Y-\%m-\%d`); y tercero, que el script carezca de permiso de ejecución (`chmod +x`) o tenga saltos de línea CRLF de Windows (`dos2unix script.sh`).
+
+En servidores modernos basados en `systemd`, también puedes optar por `systemd timers` cuando necesites dependencias de red explícitas (`After=network-online.target`) o registros centralizados directamente en `journald`.
+
+## Preguntas Frecuentes
+
+### ¿Por qué mi script funciona en la terminal con mi usuario pero falla en `crontab`?
+Porque tu sesión interactiva carga `~/.bashrc`, `~/.profile` y variables personalizadas (`PATH`, `HOME`, `NVM_DIR`, virtualenv), mientras que Cron ejecuta los comandos en un shell `/bin/sh` mínimo con un `PATH` reducido (`/usr/bin:/bin`).
+
+### ¿Cómo pruebo rápidamente si Cron está ejecutando tareas sin esperar 24 horas?
+Crea una tarea temporal de prueba con `* * * * * /usr/bin/date >> /tmp/cron_test.log 2>&1`, espera un minuto, verifica el archivo `/tmp/cron_test.log` y elimínala tras confirmar el funcionamiento.
+
 ## 🛡️ Consejo de Prevención
 
 Prácticas de seguridad recomendadas:

@@ -74,7 +74,6 @@
   "description": "¿Tus juegos sufren parpadeos (flickering) o lag en KDE, Hyprland o GNOME con tarjetas NVIDIA en Wayland? Activa Explicit Sync y optimiza controladores.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Gaming Tech",
   "articleSection": "Gaming Tech",
   "keywords": "NVIDIA, Wayland, Gaming, Linux",
   "proficiencyLevel": "Intermediate",
@@ -134,10 +133,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué versión mínima de driver NVIDIA y compositor necesito para Explicit Sync?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Necesitas drivers propietarios NVIDIA 555.58 o superiores, xorg-xwayland 24.1+ y un compositor compatible como KDE Plasma 6.1+, GNOME 46.1+ o Hyprland 0.40+."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Es seguro activar nvidia-drm.fbdev=1 en portátiles híbridos (Intel/AMD + NVIDIA)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sí en kernels 6.8+ y drivers 555+, aunque si notas pantalla negra en tty al arrancar en portátiles Optimus antiguos, prueba mantener nvidia-drm.modeset=1 y retirar temporalmente nvidia-drm.fbdev=1."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -357,27 +377,43 @@
         </ul>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-de-explicit-sync-y-diagnostico-en-wayland" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación de Explicit Sync y Diagnóstico en Wayland</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#que-version-minima-de-driver-nvidia-y-compositor-necesito-para-explicit-sync" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Qué versión mínima de driver NVIDIA y compositor necesito para Explicit Sync?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#es-seguro-activar-nvidia-drmfbdev1-en-portatiles-hibridos-intelamd-nvidia" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Es seguro activar nvidia-drm.fbdev=1 en portátiles híbridos (Intel/AMD + NVIDIA)?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="como-corregir-el-rendimiento-de-nvidia-en-wayland-paso-a-paso">🚀 Cómo corregir el rendimiento de NVIDIA en Wayland paso a paso</h2>
 <h3 id="paso-1-verificar-e-instalar-controladores-nvidia-555-explicit-sync">Paso 1: Verificar e instalar controladores NVIDIA 555+ (Explicit Sync)</h3>
 <p>La causa raíz histórica del lag en NVIDIA/Wayland se solucionó con el protocolo de <strong>Sincronización Explícita (Explicit Sync)</strong> disponible a partir de la versión <strong>555</strong> de los controladores propietarios.</p>
@@ -561,6 +597,56 @@ LIBVA_DRIVER_NAME=nvidia
 </code></pre>
     </div>
     
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-de-explicit-sync-y-diagnostico-en-wayland">Verificación de Explicit Sync y Diagnóstico en Wayland</h2>
+<p>Tras reiniciar el sistema con las nuevas banderas del kernel y variables de entorno, confirma que DRM KMS está activo y que el protocolo de sincronización explícita está disponible en la sesión Wayland:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">sudo</span> <span class="tok-kw">cat</span> /sys/module/nvidia_drm/parameters/modeset
+nvidia-smi <span class="tok-prop">--query-gpu</span>=driver_version <span class="tok-prop">--format</span>=csv,noheader
+wayland-info <span class="tok-num">2</span>&gt;/dev/null | <span class="tok-kw">grep</span> <span class="tok-prop">-i</span> sync || true
+</code></pre>
+    </div>
+    
+<p>El parámetro <code>modeset</code> debe devolver exactamente <code>Y</code> (si devuelve <code>N</code>, revisa la línea del kernel en <code>/proc/cmdline</code> para confirmar que <code>nvidia-drm.modeset=1</code> se cargó correctamente en GRUB o systemd-boot). En juegos ejecutados mediante Proton bajo XWayland (como títulos antiguos DirectX 9/11 o lanzadores de terceros), también necesitas que tu versión de <code>xwayland</code> sea <code>24.1</code> o superior para que el protocolo <code>linux-drm-syncobj-v1</code> funcione de extremo a extremo y elimine el ordenamiento invertido de fotogramas.</p>
+<p>Si usas múltiples monitores con tasas de refresco mixtas (por ejemplo 144 Hz y 60 Hz) en KDE Plasma 6 o Hyprland, evita habilitar el modo de composición forzada de X11 y deja que el compositor Wayland gestione VRR/Adaptive Sync de forma nativa.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="que-version-minima-de-driver-nvidia-y-compositor-necesito-para-explicit-sync">¿Qué versión mínima de driver NVIDIA y compositor necesito para Explicit Sync?</h3>
+<p>Necesitas drivers propietarios NVIDIA <code>555.58</code> o superiores, <code>xorg-xwayland</code> <code>24.1+</code> y un compositor compatible como KDE Plasma <code>6.1+</code>, GNOME <code>46.1+</code> o Hyprland <code>0.40+</code>.</p>
+<h3 id="es-seguro-activar-nvidia-drmfbdev1-en-portatiles-hibridos-intelamd-nvidia">¿Es seguro activar <code>nvidia-drm.fbdev=1</code> en portátiles híbridos (Intel/AMD + NVIDIA)?</h3>
+<p>Sí en kernels <code>6.8+</code> y drivers <code>555+</code>, aunque si notas pantalla negra en tty al arrancar en portátiles Optimus antiguos, prueba mantener <code>nvidia-drm.modeset=1</code> y retirar temporalmente <code>nvidia-drm.fbdev=1</code>.</p>
 
 
           <!-- Prevention Callout Card -->

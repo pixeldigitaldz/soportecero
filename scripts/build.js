@@ -184,7 +184,7 @@ function generateDirectoryIndex(posts, lang = 'es') {
   let categoriesHtml = '';
   for (const [catName, catPosts] of Object.entries(groups)) {
     const itemsHtml = catPosts.map(p => {
-      const url = isEn ? `articulos/${p.filename}.html` : p.url;
+      const url = isEn ? `/en/articulos/${p.filename}.html` : `/${p.url}`;
       return `<li class="directory-item"><a href="${url}">${p.title}</a></li>`;
     }).join('\n            ');
 
@@ -204,7 +204,7 @@ function generateDirectoryIndex(posts, lang = 'es') {
   <!-- Directory Index for Search Engines & Full Site Crawling -->
   <section class="directory-index" aria-label="${isEn ? 'Technical Guides Directory' : 'Índice de Guías Técnicas'}">
     <div class="directory-container">
-      <details class="directory-details">
+      <details class="directory-details" open>
         <summary class="directory-summary">
           <span>${summaryTitle}</span>
           <span class="directory-badge">${posts.length} ${isEn ? 'guides' : 'artículos'}</span>
@@ -962,7 +962,6 @@ function build() {
       "description": post.description,
       "image": "https://soportecero.com/og-image.png",
       "inLanguage": "es",
-      "category": post.category,
       "articleSection": post.category,
       "keywords": post.tags ? post.tags.join(', ') : '',
       "proficiencyLevel": "Intermediate",
@@ -1140,7 +1139,6 @@ function build() {
       "description": post.description,
       "image": "https://soportecero.com/og-image.png",
       "inLanguage": "en",
-      "category": post.category,
       "articleSection": post.category,
       "keywords": post.tags ? post.tags.join(', ') : '',
       "proficiencyLevel": "Intermediate",
@@ -1273,8 +1271,10 @@ function build() {
     console.log(`[POST EN] Compilado: en/articulos/${post.filename}.html`);
   }
 
-  // 9. Generate Spanish Home Page
-  const cardsHtmlEs = postsEs.map(post => {
+  // 9. Generate Search JSON Indexes & Paginated Home Pages (ES + EN)
+  const ITEMS_PER_PAGE = 20;
+
+  const renderCardEs = (post) => {
     const categorySlug = CATEGORY_MAP_ES[post.category] || 'all';
     const tagsList = post.tags || [];
     const firstThreeTags = tagsList.slice(0, 3).map(tag => `<span class="card-tag">${tag}</span>`).join('\n');
@@ -1290,7 +1290,7 @@ function build() {
       <div class="card-content">
         <span class="card-category">${post.category}</span>
         <h3 class="card-title">
-          <a href="${post.url}">${post.title}</a>
+          <a href="/${post.url}">${post.title}</a>
         </h3>
         <p class="card-excerpt">
           ${excerpt}
@@ -1304,34 +1304,9 @@ function build() {
       </div>
     </article>
     `;
-  }).join('\n');
+  };
 
-  const indexTemplateEs = fs.readFileSync(path.join(SRC_DIR, 'index-template.html'), 'utf-8');
-  const indexHreflangEs = `
-  <link rel="alternate" hreflang="es" href="https://soportecero.com/" />
-  <link rel="alternate" hreflang="en" href="https://soportecero.com/en/" />
-  <link rel="alternate" hreflang="x-default" href="https://soportecero.com/" />
-  `;
-  const indexLangSelectorEs = `
-  <div class="lang-selector">
-    <span class="lang-active">ES</span>
-    <span class="lang-separator">|</span>
-    <a href="/en/" class="lang-inactive">EN</a>
-  </div>
-  `;
-  const directoryIndexEs = generateDirectoryIndex(postsEs, 'es');
-  let indexHtmlEs = indexTemplateEs
-    .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', cardsHtmlEs)
-    .replace('{{hreflang}}', indexHreflangEs)
-    .replace('{{lang_selector}}', indexLangSelectorEs);
-
-  indexHtmlEs = indexHtmlEs.replace('<footer>', `${directoryIndexEs}\n    <footer>`);
-
-  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtmlEs, 'utf-8');
-  console.log('[INDEX ES] Compilado: index.html');
-
-  // 10. Generate English Home Page
-  const cardsHtmlEn = postsEn.map(post => {
+  const renderCardEn = (post) => {
     const categorySlug = CATEGORY_MAP_EN[post.category] || 'all';
     const tagsList = post.tags || [];
     const firstThreeTags = tagsList.slice(0, 3).map(tag => `<span class="card-tag">${tag}</span>`).join('\n');
@@ -1361,8 +1336,122 @@ function build() {
       </div>
     </article>
     `;
-  }).join('\n');
+  };
 
+  const buildPaginationNav = (page, totalPages, lang) => {
+    const isEn = lang === 'en';
+    const prevLabel = isEn ? 'Previous' : 'Anterior';
+    const nextLabel = isEn ? 'Next' : 'Siguiente';
+    const pageText = isEn ? `Page ${page} of ${totalPages}` : `Página ${page} de ${totalPages}`;
+    const pageUrl = (p) => {
+      if (p === 1) return isEn ? '/en/' : '/';
+      return isEn ? `/en/page/${p}.html` : `/pagina/${p}.html`;
+    };
+    const prevSvg = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>`;
+    const nextSvg = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+    const prevHtml = page > 1
+      ? `<a href="${pageUrl(page - 1)}" class="nav-btn" aria-label="${isEn ? 'Previous page' : 'Página anterior'}">${prevSvg}<span>${prevLabel}</span></a>`
+      : `<span class="nav-btn disabled" aria-disabled="true">${prevSvg}<span>${prevLabel}</span></span>`;
+    const nextHtml = page < totalPages
+      ? `<a href="${pageUrl(page + 1)}" class="nav-btn" aria-label="${isEn ? 'Next page' : 'Siguiente página'}"><span>${nextLabel}</span>${nextSvg}</a>`
+      : `<span class="nav-btn disabled" aria-disabled="true"><span>${nextLabel}</span>${nextSvg}</span>`;
+
+    return `
+      <nav class="pagination-controls" aria-label="${isEn ? 'Pagination' : 'Paginación'}">
+        ${prevHtml}
+        <span id="page-indicator">${pageText}</span>
+        ${nextHtml}
+      </nav>`;
+  };
+
+  // Write lightweight JSON search indexes for client-side instant filtering/WebMCP
+  fs.writeFileSync(
+    path.join(DIST_DIR, 'search-index.es.json'),
+    JSON.stringify(postsEs.map(p => ({
+      title: p.title,
+      category: p.category,
+      categorySlug: CATEGORY_MAP_ES[p.category] || 'all',
+      tags: p.tags || [],
+      description: p.description || '',
+      readTime: p.readTime || '',
+      url: '/' + p.url
+    }))),
+    'utf-8'
+  );
+  fs.writeFileSync(
+    path.join(DIST_DIR, 'search-index.en.json'),
+    JSON.stringify(postsEn.map(p => ({
+      title: p.title,
+      category: p.category,
+      categorySlug: CATEGORY_MAP_EN[p.category] || 'all',
+      tags: p.tags || [],
+      description: p.description || '',
+      readTime: p.readTime || '',
+      url: '/en/articulos/' + p.filename + '.html'
+    }))),
+    'utf-8'
+  );
+
+  // Spanish Home + Paginated Archive (/pagina/2.html..N)
+  const indexTemplateEs = fs.readFileSync(path.join(SRC_DIR, 'index-template.html'), 'utf-8');
+  const indexHreflangEs = `
+  <link rel="alternate" hreflang="es" href="https://soportecero.com/" />
+  <link rel="alternate" hreflang="en" href="https://soportecero.com/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://soportecero.com/" />
+  `;
+  const indexLangSelectorEs = `
+  <div class="lang-selector">
+    <span class="lang-active">ES</span>
+    <span class="lang-separator">|</span>
+    <a href="/en/" class="lang-inactive">EN</a>
+  </div>
+  `;
+  const directoryIndexEs = generateDirectoryIndex(postsEs, 'es');
+  const totalPagesEs = Math.max(1, Math.ceil(postsEs.length / ITEMS_PER_PAGE));
+
+  const cardsHtmlEsPage1 = postsEs.slice(0, ITEMS_PER_PAGE).map(renderCardEs).join('\n');
+  let indexHtmlEs = indexTemplateEs
+    .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', cardsHtmlEsPage1)
+    .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(1, totalPagesEs, 'es'))
+    .replace('{{hreflang}}', indexHreflangEs)
+    .replace('{{lang_selector}}', indexLangSelectorEs);
+  indexHtmlEs = indexHtmlEs.replace('<footer>', `${directoryIndexEs}\n    <footer>`);
+  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtmlEs, 'utf-8');
+  console.log(`[INDEX ES] Compilado: index.html (20/${postsEs.length} tarjetas visibles)`);
+
+  const paginaDirEs = path.join(DIST_DIR, 'pagina');
+  if (fs.existsSync(paginaDirEs)) fs.rmSync(paginaDirEs, { recursive: true, force: true });
+  if (totalPagesEs > 1) {
+    fs.mkdirSync(paginaDirEs, { recursive: true });
+    for (let page = 2; page <= totalPagesEs; page++) {
+      const slice = postsEs.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+      const pageCards = slice.map(renderCardEs).join('\n');
+      const pageCanonical = `https://soportecero.com/pagina/${page}.html`;
+      const pageBc = `\n  <script type="application/ld+json">\n  ${JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://soportecero.com/" },
+          { "@type": "ListItem", "position": 2, "name": `Página ${page}`, "item": pageCanonical }
+        ]
+      })}\n  </script>`;
+      let pageHtml = indexTemplateEs
+        .replace('<title>SoporteCero | Solución de Errores Técnicos y Tutoriales Rápidos</title>', `<title>SoporteCero — Página ${page} de ${totalPagesEs} | Guías Técnicas</title>`)
+        .replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
+        .replace('<link rel="canonical" href="https://soportecero.com/">', `<link rel="canonical" href="${pageCanonical}">${pageBc}`)
+        .replace('href="favicon.svg"', 'href="/favicon.svg"')
+        .replace('href="css/style.css"', 'href="/css/style.css"')
+        .replace('src="js/main.js"', 'src="/js/main.js"')
+        .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', pageCards)
+        .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(page, totalPagesEs, 'es'))
+        .replace('{{hreflang}}', '')
+        .replace('{{lang_selector}}', indexLangSelectorEs);
+      fs.writeFileSync(path.join(paginaDirEs, `${page}.html`), pageHtml, 'utf-8');
+    }
+    console.log(`[PAGINATION ES] Generadas páginas estáticas 2..${totalPagesEs} en /pagina/`);
+  }
+
+  // 10. Generate English Home Page + Paginated Archive (/en/page/2.html..N)
   const indexTemplateEn = fs.readFileSync(path.join(SRC_DIR, 'en', 'index-template.html'), 'utf-8');
   const indexLangSelectorEn = `
   <div class="lang-selector">
@@ -1372,15 +1461,49 @@ function build() {
   </div>
   `;
   const directoryIndexEn = generateDirectoryIndex(postsEn, 'en');
+  const totalPagesEn = Math.max(1, Math.ceil(postsEn.length / ITEMS_PER_PAGE));
+
+  const cardsHtmlEnPage1 = postsEn.slice(0, ITEMS_PER_PAGE).map(renderCardEn).join('\n');
   let indexHtmlEn = indexTemplateEn
-    .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', cardsHtmlEn)
+    .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', cardsHtmlEnPage1)
+    .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(1, totalPagesEn, 'en'))
     .replace('{{hreflang}}', indexHreflangEs)
     .replace('{{lang_selector}}', indexLangSelectorEn);
-
   indexHtmlEn = indexHtmlEn.replace('<footer>', `${directoryIndexEn}\n    <footer>`);
-
   fs.writeFileSync(path.join(DIST_DIR, 'en', 'index.html'), indexHtmlEn, 'utf-8');
-  console.log('[INDEX EN] Compilado: en/index.html');
+  console.log(`[INDEX EN] Compilado: en/index.html (20/${postsEn.length} tarjetas visibles)`);
+
+  const pageDirEn = path.join(DIST_DIR, 'en', 'page');
+  if (fs.existsSync(pageDirEn)) fs.rmSync(pageDirEn, { recursive: true, force: true });
+  if (totalPagesEn > 1) {
+    fs.mkdirSync(pageDirEn, { recursive: true });
+    for (let page = 2; page <= totalPagesEn; page++) {
+      const slice = postsEn.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+      const pageCards = slice.map(renderCardEn).join('\n');
+      const pageCanonical = `https://soportecero.com/en/page/${page}.html`;
+      const pageBc = `\n  <script type="application/ld+json">\n  ${JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://soportecero.com/en/" },
+          { "@type": "ListItem", "position": 2, "name": `Page ${page}`, "item": pageCanonical }
+        ]
+      })}\n  </script>`;
+      let pageHtml = indexTemplateEn
+        .replace('<title>SoporteCero | Technical Error Solutions & Quick Tutorials</title>', `<title>SoporteCero — Page ${page} of ${totalPagesEn} | Technical Guides</title>`)
+        .replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">')
+        .replace('<link rel="canonical" href="https://soportecero.com/en/">', `<link rel="canonical" href="${pageCanonical}">${pageBc}`)
+        .replace('href="../favicon.svg"', 'href="/favicon.svg"')
+        .replace('href="../css/style.css"', 'href="/css/style.css"')
+        .replace('src="../js/main.js"', 'src="/js/main.js"')
+        .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', pageCards)
+        .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(page, totalPagesEn, 'en'))
+        .replace('{{hreflang}}', '')
+        .replace('{{lang_selector}}', indexLangSelectorEn);
+      fs.writeFileSync(path.join(pageDirEn, `${page}.html`), pageHtml, 'utf-8');
+    }
+    console.log(`[PAGINATION EN] Generadas páginas estáticas 2..${totalPagesEn} en /en/page/`);
+  }
 
   // 10B. Generate 6 Static Indexable Category Hub Pages (3 ES + 3 EN)
   const categoriasDirEs = path.join(DIST_DIR, 'categorias');
@@ -1501,7 +1624,6 @@ function build() {
   <script type="application/ld+json">
   ${JSON.stringify(collectionSchema, null, 2)}
   </script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645" crossorigin="anonymous"></script>
 </head>
 <body>
   <div class="header-wrapper">
@@ -1596,6 +1718,9 @@ function build() {
         <li><a href="${isEn ? '/en/nosotros.html' : '/nosotros.html'}">${isEn ? 'Editorial Methodology' : 'Sobre Nosotros'}</a></li>
         <li><a href="${isEn ? '/en/contact.html' : '/contacto.html'}">${isEn ? 'Contact' : 'Contacto'}</a></li>
         <li><a href="${isEn ? '/en/servicios.html' : '/servicios.html'}">${isEn ? 'Services' : 'Servicios'}</a></li>
+        <li><a href="${isEn ? '/en/legal/privacidad.html' : '/legal/privacidad.html'}">${isEn ? 'Privacy Policy' : 'Privacidad'}</a></li>
+        <li><a href="${isEn ? '/en/legal/terminos.html' : '/legal/terminos.html'}">${isEn ? 'Terms' : 'Términos'}</a></li>
+        <li><a href="${isEn ? '/en/legal/cookies.html' : '/legal/cookies.html'}">${isEn ? 'Cookies' : 'Cookies'}</a></li>
         <li><a href="/tools/">${isEn ? 'Tools' : 'Calculadoras'}</a></li>
       </ul>
       <p class="footer-disclaimer">
@@ -1619,8 +1744,9 @@ function build() {
   }
 
   // 11. Generate Multilingual sitemap.xml
-  const staticLastmod = '2026-11-26';
-  const toolsLastmod = '2026-11-26';
+  const buildDateStr = new Date().toISOString().slice(0, 10);
+  const staticLastmod = buildDateStr;
+  const toolsLastmod = buildDateStr;
   const homeLastmodEs = (postsEs.length > 0 && postsEs[0].date) ? postsEs[0].date : staticLastmod;
   const homeLastmodEn = (postsEn.length > 0 && postsEn[0].date) ? postsEn[0].date : homeLastmodEs;
 

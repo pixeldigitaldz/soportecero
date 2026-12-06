@@ -55,8 +55,12 @@ if (!fs.existsSync(TEMPLATE_PATH)) {
 // Clean baseTemplate in case tools/index.html already contains prerendered blocks from a previous run
 const rawTemplate = fs.readFileSync(TEMPLATE_PATH, 'utf-8');
 const baseTemplate = rawTemplate
+  .replace(/\s*<!-- Google AdSense Oficial -->\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-6956525438386645" crossorigin="anonymous"><\/script>/gi, '')
+  .replace(/\s*<!-- Canonical Path Guard for \/index\.html -->[\s\S]*?<\/script>/gi, '')
+  .replace(/\s*<!-- Deferred Google AdSense Loader -->[\s\S]*?<\/script>/gi, '')
   .replace(/\s*<!-- Structured Data JSON-LD -->[\s\S]*?<\/style>/i, '')
   .replace(/\s*<!-- SC-Tools Ad Block -->[\s\S]*?<!-- \/SC-Tools Ad Block -->/gi, '')
+  .replace(/<script>window\.__INITIAL_TOOL_ID__\s*=\s*"[^"]*";<\/script>\s*/gi, '')
   .replace(/<article[^>]*class="[^"]*seo-static-content"[\s\S]*?<\/article>/i, '');
 
 // 6 Tools definitions with rich SEO guides (+800 words each), formulas, tables, and FAQs
@@ -1526,6 +1530,27 @@ const SEO_ARTICLE_CSS = `
       font-size: 1.2rem;
     }
   }
+  /* Reserve layout space for CSR calculator mount & AdSense to prevent CLS */
+  #root {
+    min-height: 540px;
+  }
+  .sc-tools-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-bottom: 1.25rem;
+  }
+  .sc-tools-breadcrumbs a {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+  .sc-tools-breadcrumbs a:hover {
+    text-decoration: underline;
+  }
   /* SC-Tools AdSense Containers (Responsive & Strictly Contained) */
   .sc-tools-ad-outer {
     width: 100%;
@@ -1569,7 +1594,7 @@ const SEO_ARTICLE_CSS = `
     min-width: 0;
     overflow: hidden;
     text-align: center;
-    min-height: 100px;
+    min-height: 250px;
   }
   .sc-tools-ad-inner ins.adsbygoogle {
     display: block !important;
@@ -1584,11 +1609,10 @@ const SEO_ARTICLE_CSS = `
     display: block;
     margin: 0 auto;
   }
-  .sc-tools-ad-outer:has(ins.adsbygoogle[data-ad-status="unfilled"]),
-  .sc-tools-ad-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
-    display: none !important;
-  }
   @media (max-width: 768px) {
+    #root {
+      min-height: 460px;
+    }
     .sc-tools-ad-outer {
       margin-top: 1.25rem;
       padding: 0 0.75rem;
@@ -1649,6 +1673,36 @@ const TOOLS_NAV_FOOTER_HTML = `
         </div>
       </nav>`;
 
+const DEFERRED_ADSENSE_HTML = `
+  <!-- Deferred Google AdSense Loader -->
+  <script>
+    (function() {
+      var loaded = false;
+      function loadAdSense() {
+        if (loaded) return;
+        loaded = true;
+        if (document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645';
+        s.crossOrigin = 'anonymous';
+        document.head.appendChild(s);
+      }
+      ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function(evt) {
+        window.addEventListener(evt, loadAdSense, { once: true, passive: true });
+      });
+      if (document.readyState === 'complete') {
+        setTimeout(loadAdSense, 2500);
+      } else {
+        window.addEventListener('load', function() { setTimeout(loadAdSense, 2500); }, { once: true });
+      }
+    })();
+  </script>`;
+
+const CANONICAL_GUARD_HTML = `
+    <!-- Canonical Path Guard for /index.html -->
+    <script>if(location.pathname.endsWith('/index.html')){history.replaceState(null,'',location.pathname.slice(0,-10)+location.search+location.hash);}</script>`;
+
 let generatedCount = 0;
 
 for (const tool of TOOLS_CONFIG) {
@@ -1663,11 +1717,23 @@ for (const tool of TOOLS_CONFIG) {
   html = html.replace(/<link rel="alternate" hreflang="es" href="[\s\S]*?"\s*\/?>/i, `<link rel="alternate" hreflang="es" href="${tool.canonical}" />`);
   html = html.replace(/<link rel="alternate" hreflang="x-default" href="[\s\S]*?"\s*\/?>/i, `<link rel="alternate" hreflang="x-default" href="${tool.canonical}" />`);
 
-  // 3. Inject Structured Data JSON-LD & Custom SEO Styles in <head>
-  const headInjection = `
+  // 3. Inject BreadcrumbList into tool schema & inject Structured Data JSON-LD + Custom SEO Styles in <head>
+  const toolBreadcrumbSchema = {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://soportecero.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Calculadoras", "item": "https://soportecero.com/tools/" },
+      { "@type": "ListItem", "position": 3, "name": tool.h1, "item": tool.canonical }
+    ]
+  };
+  const enrichedSchema = tool.schema["@graph"]
+    ? { "@context": "https://schema.org", "@graph": [...tool.schema["@graph"], toolBreadcrumbSchema] }
+    : { "@context": "https://schema.org", "@graph": [tool.schema, toolBreadcrumbSchema] };
+
+  const headInjection = `${CANONICAL_GUARD_HTML}
     <!-- Structured Data JSON-LD -->
     <script type="application/ld+json">
-      ${JSON.stringify(tool.schema, null, 2)}
+      ${JSON.stringify(enrichedSchema, null, 2)}
     </script>
     ${SEO_ARTICLE_CSS}
   </head>`;
@@ -1679,6 +1745,13 @@ for (const tool of TOOLS_CONFIG) {
     <div id="root"></div>
     ${TOOLS_AD_TOP_HTML}
     <article class="max-w-5xl mx-auto px-4 py-12 text-slate-300 seo-static-content" role="article" aria-label="${tool.title}">
+      <nav class="sc-tools-breadcrumbs" aria-label="Ruta de navegación">
+        <a href="/">INICIO</a>
+        <span aria-hidden="true">/</span>
+        <a href="/tools/">CALCULADORAS</a>
+        <span aria-hidden="true">/</span>
+        <span style="color:#e2e8f0;">${tool.badge}</span>
+      </nav>
       <header class="seo-header">
         <span class="seo-header-tag">${tool.badge}</span>
         <h1 class="seo-h1">${tool.h1}</h1>
@@ -1693,6 +1766,7 @@ for (const tool of TOOLS_CONFIG) {
   `;
 
   html = html.replace('<div id="root"></div>', articleBlock);
+  html = html.replace('</body>', `${DEFERRED_ADSENSE_HTML}\n  </body>`);
 
   const destPath = path.join(TOOLS_DIR, tool.filename);
   fs.writeFileSync(destPath, html, 'utf-8');
@@ -1700,32 +1774,43 @@ for (const tool of TOOLS_CONFIG) {
   generatedCount++;
 }
 
-// 5. Prerender the Hub Index (tools/index.html -> canonical /tools/) with CollectionPage JSON-LD and crawlable links to all 6 tools
+// 5. Prerender the Hub Index (tools/index.html -> canonical /tools/) with CollectionPage + BreadcrumbList JSON-LD and crawlable links to all 6 tools
 const hubCanonical = "https://soportecero.com/tools/";
 const hubSchema = {
   "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "@id": "https://soportecero.com/tools/#collection",
-  "name": "Finanzas Pro Hub | Suite de Calculadoras Financieras e Ingeniería Freelance | SoporteCero",
-  "url": hubCanonical,
-  "description": "Súper-Hub de calculadoras interactivas verificadas en laboratorio: comisiones de pasarelas internacionales, tarifas por hora freelance con exportación PDF, ROAS e-commerce, pricing, hipotecas e interés compuesto.",
-  "inLanguage": "es",
-  "isPartOf": {
-    "@type": "WebSite",
-    "@id": "https://soportecero.com/#website",
-    "name": "SoporteCero",
-    "url": "https://soportecero.com/"
-  },
-  "mainEntity": {
-    "@type": "ItemList",
-    "itemListElement": TOOLS_CONFIG.map((t, idx) => ({
-      "@type": "ListItem",
-      "position": idx + 1,
-      "name": t.title,
-      "description": t.description,
-      "url": t.canonical
-    }))
-  }
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://soportecero.com/tools/#collection",
+      "name": "Finanzas Pro Hub | Suite de Calculadoras Financieras e Ingeniería Freelance | SoporteCero",
+      "url": hubCanonical,
+      "description": "Súper-Hub de calculadoras interactivas verificadas en laboratorio: comisiones de pasarelas internacionales, tarifas por hora freelance con exportación PDF, ROAS e-commerce, pricing, hipotecas e interés compuesto.",
+      "inLanguage": "es",
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://soportecero.com/#website",
+        "name": "SoporteCero",
+        "url": "https://soportecero.com/"
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": TOOLS_CONFIG.map((t, idx) => ({
+          "@type": "ListItem",
+          "position": idx + 1,
+          "name": t.title,
+          "description": t.description,
+          "url": t.canonical
+        }))
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://soportecero.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Calculadoras", "item": hubCanonical }
+      ]
+    }
+  ]
 };
 
 const hubCardsHtml = TOOLS_CONFIG.map(t => `
@@ -1743,7 +1828,7 @@ let hubHtml = baseTemplate
   .replace(/<link rel="canonical" href="[\s\S]*?"\s*\/?>/i, `<link rel="canonical" href="${hubCanonical}" />`)
   .replace(/<link rel="alternate" hreflang="es" href="[\s\S]*?"\s*\/?>/i, `<link rel="alternate" hreflang="es" href="${hubCanonical}" />`)
   .replace(/<link rel="alternate" hreflang="x-default" href="[\s\S]*?"\s*\/?>/i, `<link rel="alternate" hreflang="x-default" href="${hubCanonical}" />`);
-const hubHeadInjection = `
+const hubHeadInjection = `${CANONICAL_GUARD_HTML}
     <!-- Structured Data JSON-LD -->
     <script type="application/ld+json">
       ${JSON.stringify(hubSchema, null, 2)}
@@ -1756,11 +1841,16 @@ const hubArticleBlock = `
     <div id="root"></div>
     ${TOOLS_AD_TOP_HTML}
     <article class="max-w-5xl mx-auto px-4 py-12 text-slate-300 seo-static-content" role="article" aria-label="Directorio de Calculadoras Financieras SoporteCero">
+      <nav class="sc-tools-breadcrumbs" aria-label="Ruta de navegación">
+        <a href="/">INICIO</a>
+        <span aria-hidden="true">/</span>
+        <span style="color:#e2e8f0;">CALCULADORAS</span>
+      </nav>
       <header class="seo-header">
         <span class="seo-header-tag">Finanzas Pro Hub &bull; Suite Interactiva</span>
         <h1 class="seo-h1">Suite de Calculadoras Financieras y Simulación para Freelancers, Desarrolladores y E-commerce</h1>
         <div class="seo-meta-audit">
-          <span>Publicado: Febrero 2026 &bull; Última revisión: 2026-11-26 &bull; Auditoría E-E-A-T: Equipo Técnico SoporteCero &bull; Acceso Gratuito</span>
+          <span>Publicado: Febrero 2026 &bull; Última revisión: ${new Date().toISOString().slice(0, 10)} &bull; Auditoría E-E-A-T: Equipo Técnico SoporteCero &bull; Acceso Gratuito</span>
         </div>
       </header>
       <section class="seo-section">
@@ -1778,6 +1868,7 @@ const hubArticleBlock = `
     </article>
 `;
 hubHtml = hubHtml.replace('<div id="root"></div>', hubArticleBlock);
+hubHtml = hubHtml.replace('</body>', `${DEFERRED_ADSENSE_HTML}\n  </body>`);
 fs.writeFileSync(TEMPLATE_PATH, hubHtml, 'utf-8');
 console.log('[PRERENDER] Generado exitosamente Hub pre-renderizado: tools/index.html (canonical /tools/)');
 

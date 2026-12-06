@@ -75,7 +75,6 @@
   "description": "Complete guide to resolving outdated PGP keyring errors in Arch Linux, Manjaro, and CachyOS using pacman-key and official repositories.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "en",
-  "category": "Systems & Servers",
   "articleSection": "Systems & Servers",
   "keywords": "Arch Linux, Pacman, Linux, CachyOS, SysAdmin",
   "proficiencyLevel": "Intermediate",
@@ -160,9 +159,6 @@
 }
   </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -357,8 +353,15 @@
         </li>
       
         <li class="toc-item">
-          <a href="#frequently-asked-questions-faq" class="toc-link">
+          <a href="#production-verification-amp-mirrorlist-checks" class="toc-link">
             <span class="toc-number">03</span>
+            <span class="toc-text">Production Verification &amp; Mirrorlist Checks</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#frequently-asked-questions-faq" class="toc-link">
+            <span class="toc-number">04</span>
             <span class="toc-text">Frequently Asked Questions (FAQ)</span>
           </a>
         <ul class="toc-sublist">
@@ -554,6 +557,33 @@ timedatectl <span class="tok-prop">status</span>
     </div>
   </aside>
   
+<h2 id="production-verification-amp-mirrorlist-checks">Production Verification &amp; Mirrorlist Checks</h2>
+<p>If <code>pacman-key --refresh-keys</code> stalls or returns <code>keyserver receive failed</code> behind restrictive corporate firewalls or IPv6-broken networks, verify that <code>dirmngr</code> can reach the Ubuntu or OpenPGP keyservers over port 443 (<code>hkp://keyserver.ubuntu.com:80</code> or <code>hkps://keys.openpgp.org</code>) and confirm your mirrorlist is fresh:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copy code to clipboard" data-copy-label="Copy" data-copied-label="Copied">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">sudo</span> <span class="tok-kw">pacman</span>-key <span class="tok-prop">--list-sigs</span> <span class="tok-str">&quot;Arch Linux&quot;</span> | head <span class="tok-prop">-n</span> <span class="tok-num">20</span>
+<span class="tok-kw">curl</span> <span class="tok-prop">-I</span> https://archlinux.org/mirrorlist/
+</code></pre>
+    </div>
+    
+<p>On Arch derivatives such as <strong>CachyOS</strong>, <strong>EndeavourOS</strong>, or <strong>Manjaro</strong>, never install <code>archlinux-keyring</code> alone without syncing the distribution&#39;s own keyring package first (<code>cachyos-keyring</code>, <code>endeavouros-keyring</code>, or <code>manjaro-keyring</code>), because custom kernel and repository packages are signed by derivative build keys rather than upstream Arch maintainers. Once <code>pacman -Syu</code> completes cleanly, run <code>sudo pacman -Dk</code> to confirm the local package database has zero missing dependencies.</p>
 <h2 id="frequently-asked-questions-faq">❓ Frequently Asked Questions (FAQ)</h2>
 <h3 id="what-does-marginal-trust-mean-in-pacman">What does marginal trust mean in Pacman?</h3>
 <p>It indicates that while the signing key is structurally valid, your local database lacks the necessary Web-of-Trust endorsements from Arch Master Keys.</p>

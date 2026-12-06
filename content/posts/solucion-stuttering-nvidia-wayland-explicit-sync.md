@@ -67,5 +67,27 @@ ELECTRON_OZONE_PLATFORM_HINT=wayland
 LIBVA_DRIVER_NAME=nvidia
 ```
 
+## Verificación de Explicit Sync y Diagnóstico en Wayland
+
+Tras reiniciar el sistema con las nuevas banderas del kernel y variables de entorno, confirma que DRM KMS está activo y que el protocolo de sincronización explícita está disponible en la sesión Wayland:
+
+```bash
+sudo cat /sys/module/nvidia_drm/parameters/modeset
+nvidia-smi --query-gpu=driver_version --format=csv,noheader
+wayland-info 2>/dev/null | grep -i sync || true
+```
+
+El parámetro `modeset` debe devolver exactamente `Y` (si devuelve `N`, revisa la línea del kernel en `/proc/cmdline` para confirmar que `nvidia-drm.modeset=1` se cargó correctamente en GRUB o systemd-boot). En juegos ejecutados mediante Proton bajo XWayland (como títulos antiguos DirectX 9/11 o lanzadores de terceros), también necesitas que tu versión de `xwayland` sea `24.1` o superior para que el protocolo `linux-drm-syncobj-v1` funcione de extremo a extremo y elimine el ordenamiento invertido de fotogramas.
+
+Si usas múltiples monitores con tasas de refresco mixtas (por ejemplo 144 Hz y 60 Hz) en KDE Plasma 6 o Hyprland, evita habilitar el modo de composición forzada de X11 y deja que el compositor Wayland gestione VRR/Adaptive Sync de forma nativa.
+
+## Preguntas Frecuentes
+
+### ¿Qué versión mínima de driver NVIDIA y compositor necesito para Explicit Sync?
+Necesitas drivers propietarios NVIDIA `555.58` o superiores, `xorg-xwayland` `24.1+` y un compositor compatible como KDE Plasma `6.1+`, GNOME `46.1+` o Hyprland `0.40+`.
+
+### ¿Es seguro activar `nvidia-drm.fbdev=1` en portátiles híbridos (Intel/AMD + NVIDIA)?
+Sí en kernels `6.8+` y drivers `555+`, aunque si notas pantalla negra en tty al arrancar en portátiles Optimus antiguos, prueba mantener `nvidia-drm.modeset=1` y retirar temporalmente `nvidia-drm.fbdev=1`.
+
 ## 🛡️ Consejo de Prevención y Juegos en Steam
 * En las opciones de lanzamiento de juegos de Steam en Wayland, puedes desactivar VSync interno si usas G-Sync / FreeSync activado en la pantalla.

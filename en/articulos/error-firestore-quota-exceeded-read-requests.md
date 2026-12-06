@@ -88,6 +88,19 @@ useEffect(() => {
 }, [chatId]);
 ```
 
+## Production Verification & Auditing Hidden Read Multipliers
+
+After deploying cache persistence and cursor pagination, inspect the **Cloud Firestore > Usage** dashboard and enable debug logging temporarily in development to verify that component re-renders are not re-triggering identical `getDocs` calls:
+
+```javascript
+import { setLogLevel } from "firebase/firestore";
+if (process.env.NODE_ENV === "development") {
+  setLogLevel("debug");
+}
+```
+
+Two often-overlooked sources of runaway read consumption are **Firebase Console tab views** (keeping the Firestore data viewer open in a browser tab counts toward reads on live collections) and **Firestore Security Rules `get()` / `exists()` calls**: every `get()` or `exists()` evaluation inside `firestore.rules` consumes billed document reads even when the client request itself is small. Cache custom claims in Firebase Auth tokens when possible, and place the most restrictive field checks before `get()` calls in your security rules.
+
 ## 🛡️ Prevention Advice
 - **Configure Google Cloud Billing Alerts:** Set up automated email budget thresholds in Google Cloud Console to catch anomalous usage spikes early.
 - **Denormalize relational aggregates:** Maintain summary counters inside parent documents to bypass multi-document read traversals.

@@ -55,5 +55,26 @@ Si prefieres **completar** el rebase en lugar de abortarlo:
    git rebase --continue
    ```
 
+## Verificación del Estado del Repositorio
+
+Una vez abortado o completado el rebase, confirma que el árbol de trabajo y las referencias internas de Git han quedado limpias:
+
+```bash
+git status
+ls -la .git/ | grep rebase
+```
+
+La salida de `git status` no debe mostrar mensajes como `interactive rebase in progress` ni `You are currently rebasing branch`, y el segundo comando no debe listar los directorios `.git/rebase-merge` ni `.git/rebase-apply`.
+
+Si ejecutaste `git rebase --abort` por error y necesitas recuperar el punto exacto en el que estabas antes de abortar, Git conserva un registro completo de cada movimiento de `HEAD` durante al menos 30 días en el reflog. Ejecuta `git reflog` para localizar el hash anterior al rebase y restáuralo mediante `git reset --hard <hash>` o creando una rama de respaldo con `git branch rescate <hash>`.
+
+## Preguntas Frecuentes
+
+### ¿Qué diferencia hay entre `git rebase --abort` y `git rebase --quit`?
+`git rebase --abort` detiene el rebase y revierte todos los archivos de tu rama exactamente al commit previo a iniciar la operación. `git rebase --quit` únicamente elimina la metadata de rebase en curso sin tocar los cambios ya aplicados en el directorio de trabajo.
+
+### ¿Por qué Git dice `No rebase in progress` si la terminal muestra `(REBASE)`?
+Ocurre cuando un editor, IDE o cierre abrupto deja vacío o corrupto el archivo `.git/rebase-merge/head-name` mientras la carpeta sigue existiendo. Borrar `.git/rebase-merge` y `.git/rebase-apply` resuelve el bloqueo de inmediato.
+
 ## 🛡️ Consejo de Prevención
 * Utiliza `git stash` antes de iniciar rebases complejos en ramas compartidas con otros desarrolladores.

@@ -50,6 +50,27 @@ Vuelve a iniciar el contenedor o servicio. Sonarr leerá el archivo restaurado s
 docker start sonarr
 ```
 
+## Verificación de Integridad y Logs Tras la Recuperación
+
+Antes de dar por cerrada la recuperación, verifica que la nueva base de datos pasa la comprobación de integridad nativa de SQLite y revisa los logs de arranque del contenedor para confirmar que no reaparecen errores de tabla o índices rotos:
+
+```bash
+sqlite3 sonarr.db "PRAGMA integrity_check;"
+docker logs --tail 50 sonarr
+```
+
+El comando `PRAGMA integrity_check;` debe devolver exactamente `ok`. Si tras `.recover` el archivo sigue fallando por corrupción en los índices secundarios de búsqueda (`logs.db` o tablas de historial), es preferible conservar únicamente `sonarr.db` recuperada y eliminar `logs.db` (Sonarr la regenerará limpia al arrancar), o restaurar el último archivo `.zip` íntegro dentro de la carpeta `Backups/scheduled/`.
+
+Además, ten en cuenta que SQLite utiliza archivos temporales `-wal` y `-shm` cuando opera en modo *Write-Ahead Logging*. Si copias o restauras `sonarr.db` mientras existan archivos residuales `sonarr.db-wal` o `sonarr.db-shm` del archivo corrupto anterior, volverás a corromper la base de datos en cuanto arranque el servicio; asegúrate de moverlos o eliminarlos junto con la copia dañada.
+
+## Preguntas Frecuentes
+
+### ¿Qué diferencia hay entre `sqlite3 .recover` y `.dump`?
+`.dump` se detiene o exporta transacciones incompletas cuando encuentra páginas corruptas en el árbol B de SQLite, mientras que `.recover` recorre directamente las páginas íntegras del archivo para rescatar la mayor cantidad posible de filas válidas.
+
+### ¿Por qué Docker y SQLite fallan tanto sobre unidades NAS montadas por SMB o NFS?
+Porque los bloqueos POSIX (`fcntl`) y los mecanismos de sincronización de memoria compartida (`-shm`) que exige SQLite no se comportan de forma atómica sobre sistemas de archivos en red.
+
 ## 🛡️ Consejo de Prevención
 
 Prácticas de seguridad recomendadas:

@@ -75,6 +75,17 @@ Reload the Docker daemon to activate log capping:
 sudo systemctl restart docker
 ```
 
+## Production Verification & Overlay2 Audit
+
+Once the prune commands finish, re-run `docker system df` alongside a host filesystem check to verify that reclaimed blocks are actually visible to the Linux kernel and not held open by deleted file descriptors:
+
+```bash
+df -h /var/lib/docker
+sudo lsof +L1 | grep docker || true
+```
+
+If `df -h` still reports nearly full disk usage right after pruning, check whether a long-running process inside a container is still writing to an unlinked log or temporary file, or inspect `/var/lib/docker/overlay2` directly with `sudo du -sh /var/lib/docker/* | sort -h`. In production environments running container builds on the same host (for example self-hosted GitHub Actions runners), consider setting a BuildKit garbage collection policy in `/etc/docker/daemon.json` (`"builder": { "gc": { "enabled": true, "defaultKeepStorage": "10GB" } }`) so layer caches never grow unbounded again.
+
 ## 🛡️ Prevention Advice
 - **Schedule periodic maintenance:** Set up a weekly cron task running `docker system prune -f` on development and CI/CD servers.
 - **Always invoke --rm on one-off containers:** Run testing containers with `docker run --rm` so they self-destruct upon termination.

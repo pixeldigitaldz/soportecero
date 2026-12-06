@@ -49,6 +49,27 @@ Instala cualquier herramienta global (por ejemplo, el CLI de Firebase) para conf
 npm install -g firebase-tools
 ```
 
+## Verificación de Rutas y Casos en Proyectos Locales
+
+Confirma que la configuración quedó persistida y que los binarios globales se resuelven desde tu carpeta de usuario:
+
+```bash
+npm config get prefix
+echo $PATH | tr ':' '\n' | grep npm-global
+```
+
+Si el error `EACCES` no ocurre al instalar paquetes globales sino dentro de la carpeta `node_modules` de un proyecto específico, significa que en algún momento ejecutaste `sudo npm install` dentro del repositorio y los archivos locales quedaron con propietario `root`. Para repararlo sin reinstalar todo el sistema, ejecuta `sudo chown -R $(id -u):$(id -g) node_modules package-lock.json` en la raíz del proyecto, borra la carpeta bloqueada con `rm -rf node_modules` y vuelve a ejecutar `npm ci` o `npm install` con tu usuario normal.
+
+Asimismo, si trabajas dentro de WSL2 en Windows o sobre volúmenes montados con Docker, asegúrate de que el proyecto esté en el sistema de archivos nativo Linux (`/home/...`) y no en `/mnt/c/`, donde la traducción de permisos NTFS suele causar fallos en enlaces simbólicos de `node_modules/.bin`.
+
+## Preguntas Frecuentes
+
+### ¿Qué diferencia hay entre corregir `~/.npm-global` y usar `nvm`?
+Reconfigurar `prefix` en `~/.npm-global` resuelve el problema en instalaciones de Node.js del sistema (`apt`, `pacman`, `brew`), mientras que `nvm` aísla por completo tanto los binarios de Node como los paquetes globales por versión dentro de `~/.nvm`.
+
+### ¿Por qué falla también `npx` con errores de permisos?
+Porque `npx` descarga paquetes temporales dentro de `~/.npm/_npx`. Si esa carpeta se creó con `sudo`, cualquier invocación posterior de `npx` fallará hasta ejecutar `sudo chown -R $USER:$USER ~/.npm`.
+
 ## 🛡️ Consejo de Prevención
 
 Prácticas de seguridad recomendadas:

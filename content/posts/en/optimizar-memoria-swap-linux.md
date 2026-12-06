@@ -73,7 +73,15 @@ sudo sysctl --system
 ```
 
 ### Step 4: Verify Memory Allocation
-Run `free -h` to verify the newly provisioned swap capacity.
+Run `free -h` and `swapon --show` to verify the newly provisioned swap capacity and priority:
+
+```bash
+free -h
+swapon --show
+cat /proc/sys/vm/swappiness /proc/sys/vm/vfs_cache_pressure
+```
+
+If `fallocate -l 4G /swapfile` fails or `swapon /swapfile` returns `swapon: /swapfile: swapon failed: Invalid argument`, you are almost certainly running on **XFS**, **ext4** with holes, or **Btrfs**. On XFS/ext4 fallback cleanly to `dd if=/dev/zero of=/swapfile bs=1M count=4096 status=progress` so the blocks are contiguously zero-filled on disk. On Btrfs, create an empty file first, disable Copy-on-Write with `sudo chattr +C /swapfile` *before* writing any data to it, and then allocate with `dd` or `btrfs filesystem mkswapfile`.
 
 ## 🛡️ Prevention Advice
 - **Btrfs filesystem requirements:** On Btrfs volumes, disable Copy-on-Write before allocating the swap file (`chattr +C /swapfile`).

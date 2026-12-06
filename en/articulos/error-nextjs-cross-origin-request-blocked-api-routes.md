@@ -75,6 +75,18 @@ Bind your exact origin domain explicitly:
 'Access-Control-Allow-Credentials': 'true'
 ```
 
+## Production Verification & Dynamic Multi-Origin Handling
+
+When deploying behind a reverse proxy or CDN (such as Cloudflare, Nginx, or Vercel Edge), verify both the `OPTIONS` preflight response and the actual `GET`/`POST` response headers using `curl`, making sure `Vary: Origin` is included whenever you dynamically reflect allowed origins:
+
+```bash
+curl -i -X OPTIONS https://api.yourdomain.com/api/your-route \
+  -H "Origin: https://app.clientdomain.com" \
+  -H "Access-Control-Request-Method: POST"
+```
+
+If you support multiple frontend domains (for instance staging previews and production), avoid returning `Access-Control-Allow-Origin: *` alongside `Access-Control-Allow-Credentials: true`, as browsers reject that combination unconditionally. Instead, validate the incoming `request.headers.get('origin')` against an allowlist array inside your Route Handler or Next.js Middleware, echo back the matched origin string, and include `'Vary': 'Origin'` so CDNs never serve cached headers meant for a different origin.
+
 ## 🛡️ Prevention Tips
 * Never leave wildcard origins `*` active in production if returning private user records.
 * Consider implementing Next.js Edge Middleware for granular dynamic origin verification.

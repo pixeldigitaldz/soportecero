@@ -68,6 +68,26 @@ export async function GET(request) {
 }
 ```
 
+## Verificación en Desarrollo y Casos con Streaming / Webhooks
+
+Para confirmar que ninguna ruta deja promesas colgadas bajo concurrencia, revisa los registros del servidor durante pruebas de carga o peticiones consecutivas con `curl -i`:
+
+```bash
+curl -i http://localhost:3000/api/usuarios
+```
+
+Un caso habitual donde reaparece la advertencia ocurre en rutas con múltiples bifurcaciones (`if / else`) o bloques `try / catch` donde alguna rama ejecuta `res.status(400).json(...)` sin `return`, provocando que la ejecución continúe y vuelva a responder o termine sin promesa controlada. Utiliza siempre `return res.status(...).json(...)` en cada salida anticipada.
+
+Si implementas webhooks (por ejemplo Stripe o GitHub) o streaming de respuestas SSE en Pages Router y manejas manualmente `res.end()` o `res.write()`, recuerda desactivar el resolvedor falso positivo únicamente cuando sea intencional mediante `export const config = { api: { externalResolver: true } }`, asegurándote de que todas las ramas cierren explícitamente con `res.end()`.
+
+## Preguntas Frecuentes
+
+### ¿Esta advertencia aparece también en App Router (`app/api/.../route.ts`)?
+No con ese mensaje exacto, porque App Router obliga a retornar explícitamente un objeto `Response` o `NextResponse`; si olvidas `return` en una función `GET`/`POST`, Next.js lanzará un error explícito indicando que el Route Handler no devolvió una respuesta válida.
+
+### ¿Por qué ocurre el fallo cuando uso `forEach` con funciones `async` dentro de una API?
+Porque `Array.prototype.forEach` no espera las promesas devueltas por el callback y la función padre termina antes de completar las operaciones asíncronas. Sustituye `forEach` por `for...of` con `await` o por `await Promise.all(...)`.
+
 ## Prevención
 - **Linter de promesas:** Habilita la regla `@typescript-eslint/no-floating-promises` en ESLint para advertir automáticamente sobre promesas no resueltas en tiempo de desarrollo.
 - **Manejo de timeouts:** Configura tiempos límite de respuesta en tus clientes de base de datos para evitar que un bloqueo de red deje las solicitudes colgadas indefinidamente.

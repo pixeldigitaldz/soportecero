@@ -71,6 +71,17 @@ services:
     restart: unless-stopped
 ```
 
+## Production Verification & IPv6 / Rootless Edge Cases
+
+After freeing or remapping the port, confirm that the container binds cleanly and passes traffic from the host interface:
+
+```bash
+docker compose ps
+sudo ss -tulpn | grep -E ':80|:8080'
+```
+
+If `ss -tulpn` shows no process on `0.0.0.0:80` yet Docker still fails with `address already in use`, check two frequent edge cases: first, another daemon bound exclusively to the IPv6 wildcard (`[::]:80`), which overlaps with dual-stack IPv4 bindings on Linux unless `net.ipv6.bindv6only=1` is set; and second, an overlapping `ports:` entry inside another `docker-compose.yml` project or `host` network-mode container (`network_mode: host`). Binding explicitly to `127.0.0.1:8080:80` when placing containers behind a host Nginx or Caddy reverse proxy avoids accidental public port collisions altogether.
+
 ## 🛡️ Prevention Advice
 - **Leverage internal bridge networks:** Avoid exposing ports directly to the host when inter-container traffic can communicate over custom bridge networks by container hostname.
 - **Audit port assignments:** Maintain a centralized port allocation table for multi-tenant VPS deployments.

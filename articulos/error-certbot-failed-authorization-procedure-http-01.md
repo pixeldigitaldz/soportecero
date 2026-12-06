@@ -73,5 +73,25 @@ sudo certbot certonly --standalone -d tudominio.com -d www.tudominio.com
 sudo systemctl start nginx || sudo systemctl start apache2
 ```
 
+## Verificación de Conectividad y Casos con Cloudflare / CDN
+
+Antes de reintentar la emisión con Certbot, comprueba desde el propio servidor que el dominio resuelve a la IP pública correcta y que el puerto `80` está escuchando en el socket esperado:
+
+```bash
+dig +short A tudominio.com
+sudo ss -tulpn | grep ':80'
+curl -I http://tudominio.com/.well-known/acme-challenge/test
+```
+
+Si tu dominio está detrás de **Cloudflare Proxy** (nube naranja activada) y tienes configurada la opción SSL/TLS en modo *"Strict"* o redirección automática *"Always Use HTTPS"* en Cloudflare, el desafío `http-01` puede fallar si el servidor de origen todavía no posee un certificado válido o bloquea peticiones HTTP en el puerto `80`. En ese escenario tienes dos alternativas limpias: pausar temporalmente el proxy de Cloudflare durante la primera emisión o utilizar el desafío `dns-01` mediante el plugin `python3-certbot-dns-cloudflare`, que valida el dominio por registro TXT sin necesitar el puerto `80` abierto.
+
+## Preguntas Frecuentes
+
+### ¿Puedo emitir un certificado Let's Encrypt con el puerto 80 cerrado permanentemente?
+No con el método `http-01`, ya que Let's Encrypt inicia siempre la validación sobre `http://` en el puerto `80` por diseño de protocolo. Si necesitas mantener el puerto `80` cerrado, usa validación `dns-01` con el plugin DNS de tu proveedor.
+
+### ¿Por qué falla Certbot si ya tengo Nginx redirigiendo todo a HTTPS?
+Certbot sigue las redirecciones `301` hacia HTTPS, pero si el servidor responde con un certificado caducado o con un `root` distinto en el bloque `server` del puerto `443`, el archivo temporal en `.well-known/acme-challenge/` devolverá `404 Not Found`.
+
 ## 🛡️ Consejo de Prevención
 * Utiliza la opción `--webroot` en renovaciones automáticas de Certbot para evitar interrumpir la ejecución de tu servidor web Nginx o Apache.

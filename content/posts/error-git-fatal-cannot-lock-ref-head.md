@@ -51,5 +51,26 @@ Fuerza la limpieza del embalaje de referencias de Git:
 git pack-refs --all --prune
 ```
 
+## Verificación y Casos de Corrupción Avanzada
+
+Tras eliminar los archivos `.lock` y podar las referencias obsoletas, valida la integridad de la base de datos de objetos y referencias del repositorio:
+
+```bash
+git fsck --full
+git fetch --all --prune
+```
+
+Si `cannot lock ref 'refs/remotes/origin/main': is at <hash-A> but expected <hash-B>` persiste incluso después de borrar archivos `.lock`, significa que la referencia local en `.git/refs/remotes/origin/main` o en `.git/packed-refs` está desincronizada respecto al servidor remoto. En ese escenario, puedes forzar la actualización limpia eliminando únicamente la referencia remota corrupta en caché (sin tocar tus commits locales) mediante `git update-ref -d refs/remotes/origin/main` seguido de `git fetch origin`.
+
+En entornos donde un mismo repositorio es compartido entre Windows (NTFS) y WSL2/Linux o sincronizado mediante carpetas en la nube (OneDrive, Dropbox, Syncthing), evita colocar el directorio `.git` dentro de carpetas sincronizadas en tiempo real: los archivos de sincronización bloquean o renombran los punteros dentro de `.git/refs/` provocando corrupción recurrente.
+
+## Preguntas Frecuentes
+
+### ¿Borrar un archivo `.lock` dentro de `.git/refs/` puede hacerme perder commits locales?
+No. Los archivos `.lock` son únicamente bloqueos temporales de escritura que Git crea durante una transacción y elimina al terminar. Tus commits están almacenados de forma inmutable en `.git/objects/`.
+
+### ¿Por qué ocurre este error al usar VS Code o JetBrains junto a la terminal?
+Si el IDE ejecuta un `git fetch` automático en segundo plano exactamente en el mismo milisegundo en que lanzas `git pull` en la terminal, ambos procesos compiten por el mismo bloqueo de referencia.
+
 ## 🛡️ Consejo de Prevención
 * No fuerces el cierre de la ventana de terminal mientras se ejecuten operaciones de `git pull` o `git push`.

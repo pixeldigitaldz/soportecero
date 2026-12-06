@@ -74,7 +74,6 @@
   "description": "Aprende a recuperar tus series y configuraciones reparando el error 'database disk image is malformed' de SQLite mediante herramientas de consola en Linux.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Sistemas y Servidores",
   "articleSection": "Sistemas y Servidores",
   "keywords": "Sonarr, Radarr, Database, SQLite",
   "proficiencyLevel": "Intermediate",
@@ -134,10 +133,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Qué diferencia hay entre sqlite3 .recover y .dump?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": ".dump se detiene o exporta transacciones incompletas cuando encuentra páginas corruptas en el árbol B de SQLite, mientras que .recover recorre directamente las páginas íntegras del archivo para rescatar la mayor cantidad posible de filas válidas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué Docker y SQLite fallan tanto sobre unidades NAS montadas por SMB o NFS?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque los bloqueos POSIX (fcntl) y los mecanismos de sincronización de memoria compartida (-shm) que exige SQLite no se comportan de forma atómica sobre sistemas de archivos en red."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -331,27 +351,43 @@
           </a>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-de-integridad-y-logs-tras-la-recuperacion" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación de Integridad y Logs Tras la Recuperación</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#que-diferencia-hay-entre-sqlite3-recover-y-dump" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Qué diferencia hay entre sqlite3 .recover y .dump?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-docker-y-sqlite-fallan-tanto-sobre-unidades-nas-montadas-por-smb-o-nfs" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué Docker y SQLite fallan tanto sobre unidades NAS montadas por SMB o NFS?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="implementacion-tecnica-paso-a-paso">
           <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -463,6 +499,55 @@ sqlite3 sonarr.db <span class="tok-str">&quot;.recover&quot;</span> | sqlite3 cl
         </li>
         
 </ol>
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-de-integridad-y-logs-tras-la-recuperacion">Verificación de Integridad y Logs Tras la Recuperación</h2>
+<p>Antes de dar por cerrada la recuperación, verifica que la nueva base de datos pasa la comprobación de integridad nativa de SQLite y revisa los logs de arranque del contenedor para confirmar que no reaparecen errores de tabla o índices rotos:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code>sqlite3 sonarr.db <span class="tok-str">&quot;PRAGMA integrity_check;&quot;</span>
+<span class="tok-kw">docker</span> logs <span class="tok-prop">--tail</span> <span class="tok-num">50</span> sonarr
+</code></pre>
+    </div>
+    
+<p>El comando <code>PRAGMA integrity_check;</code> debe devolver exactamente <code>ok</code>. Si tras <code>.recover</code> el archivo sigue fallando por corrupción en los índices secundarios de búsqueda (<code>logs.db</code> o tablas de historial), es preferible conservar únicamente <code>sonarr.db</code> recuperada y eliminar <code>logs.db</code> (Sonarr la regenerará limpia al arrancar), o restaurar el último archivo <code>.zip</code> íntegro dentro de la carpeta <code>Backups/scheduled/</code>.</p>
+<p>Además, ten en cuenta que SQLite utiliza archivos temporales <code>-wal</code> y <code>-shm</code> cuando opera en modo <em>Write-Ahead Logging</em>. Si copias o restauras <code>sonarr.db</code> mientras existan archivos residuales <code>sonarr.db-wal</code> o <code>sonarr.db-shm</code> del archivo corrupto anterior, volverás a corromper la base de datos en cuanto arranque el servicio; asegúrate de moverlos o eliminarlos junto con la copia dañada.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="que-diferencia-hay-entre-sqlite3-recover-y-dump">¿Qué diferencia hay entre <code>sqlite3 .recover</code> y <code>.dump</code>?</h3>
+<p><code>.dump</code> se detiene o exporta transacciones incompletas cuando encuentra páginas corruptas en el árbol B de SQLite, mientras que <code>.recover</code> recorre directamente las páginas íntegras del archivo para rescatar la mayor cantidad posible de filas válidas.</p>
+<h3 id="por-que-docker-y-sqlite-fallan-tanto-sobre-unidades-nas-montadas-por-smb-o-nfs">¿Por qué Docker y SQLite fallan tanto sobre unidades NAS montadas por SMB o NFS?</h3>
+<p>Porque los bloqueos POSIX (<code>fcntl</code>) y los mecanismos de sincronización de memoria compartida (<code>-shm</code>) que exige SQLite no se comportan de forma atómica sobre sistemas de archivos en red.</p>
 
 
           <!-- Prevention Callout Card -->

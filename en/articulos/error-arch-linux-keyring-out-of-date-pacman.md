@@ -68,6 +68,17 @@ sudo pacman -Scc --noconfirm
 sudo pacman -Syu
 ```
 
+## Production Verification & Mirrorlist Checks
+
+If `pacman-key --refresh-keys` stalls or returns `keyserver receive failed` behind restrictive corporate firewalls or IPv6-broken networks, verify that `dirmngr` can reach the Ubuntu or OpenPGP keyservers over port 443 (`hkp://keyserver.ubuntu.com:80` or `hkps://keys.openpgp.org`) and confirm your mirrorlist is fresh:
+
+```bash
+sudo pacman-key --list-sigs "Arch Linux" | head -n 20
+curl -I https://archlinux.org/mirrorlist/
+```
+
+On Arch derivatives such as **CachyOS**, **EndeavourOS**, or **Manjaro**, never install `archlinux-keyring` alone without syncing the distribution's own keyring package first (`cachyos-keyring`, `endeavouros-keyring`, or `manjaro-keyring`), because custom kernel and repository packages are signed by derivative build keys rather than upstream Arch maintainers. Once `pacman -Syu` completes cleanly, run `sudo pacman -Dk` to confirm the local package database has zero missing dependencies.
+
 ## 🛡️ Prevention Advice
 - **Perform routine updates:** On rolling-release Linux distributions, run system updates every 1 to 2 weeks to avoid large signature expiration gaps.
 - **Keep SigLevel intact:** Never change SigLevel to TrustAll or Never in /etc/pacman.conf.

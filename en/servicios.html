@@ -16,26 +16,37 @@
   <link rel="alternate" hreflang="en" href="https://soportecero.com/en/servicios.html" />
   <link rel="alternate" hreflang="x-default" href="https://soportecero.com/servicios.html" />
   
-  <!-- JSON-LD Service Schema -->
+  <!-- JSON-LD Service + BreadcrumbList Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": "https://soportecero.com/en/servicios.html#service",
-    "name": "Technical Support & Systems Administration Services",
-    "url": "https://soportecero.com/en/servicios.html",
-    "description": "Professional technical support services, Linux server administration, Docker containers, and Linux gaming optimization.",
-    "provider": {
-      "@type": "Organization",
-      "@id": "https://soportecero.com/#organization",
-      "name": "SoporteCero",
-      "url": "https://soportecero.com/"
-    },
-    "serviceType": [
-      "Linux Sysadmin & Support",
-      "Docker & Nginx Orchestration",
-      "Linux Gaming Optimization",
-      "Web Development & Code"
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": "https://soportecero.com/en/servicios.html#service",
+        "name": "Technical Support & Systems Administration Services",
+        "url": "https://soportecero.com/en/servicios.html",
+        "description": "Professional technical support services, Linux server administration, Docker containers, and Linux gaming optimization.",
+        "provider": {
+          "@type": "Organization",
+          "@id": "https://soportecero.com/#organization",
+          "name": "SoporteCero",
+          "url": "https://soportecero.com/"
+        },
+        "serviceType": [
+          "Linux Sysadmin & Support",
+          "Docker & Nginx Orchestration",
+          "Linux Gaming Optimization",
+          "Web Development & Code"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://soportecero.com/en/" },
+          { "@type": "ListItem", "position": 2, "name": "Services", "item": "https://soportecero.com/en/servicios.html" }
+        ]
+      }
     ]
   }
   </script>
@@ -45,9 +56,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="../css/style.css">
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -168,6 +176,18 @@
             Mitigating CORS errors in e-commerce templates (Shopify, WordPress), forcing SSL certificate renewals with Certbot/Let's Encrypt, and debugging node_modules dependencies and relational database integrations.
           </p>
         </div>
+      </div>
+
+      <div style="margin-top: 2.5rem; border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; background-color: var(--card-bg);">
+        <h2 style="margin-top: 0; margin-bottom: 0.75rem; font-size: 1.25rem;">Diagnostic Methodology &amp; Engineering Scope</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.65; margin-bottom: 0.75rem;">
+          Every engagement starts with reproducible root-cause analysis in a controlled lab: collecting kernel and service logs (<code>journalctl</code>, <code>docker logs</code>, Nginx upstream traces, or Vulkan/Mesa frame-time captures), isolating configuration drift, and verifying rollbacks before touching production.
+        </p>
+        <ul style="margin: 0; padding-left: 1.25rem; color: var(--text-secondary); font-size: 0.93rem; line-height: 1.7;">
+          <li><strong>Infrastructure &amp; container auditing:</strong> isolated Docker bridge networking, persistent volume UID/GID ownership, swap/OOM tuning, and hardened reverse proxy headers.</li>
+          <li><strong>Web performance &amp; Core Web Vitals:</strong> profiling bottlenecks in Vite, React, Next.js, Node.js, Cloudflare edge caching, and critical rendering path optimization.</li>
+          <li><strong>Desktop &amp; Linux gaming tuning:</strong> PipeWire latency configuration, DXVK/VKD3D-Proton shader pipelines, Wayland explicit sync, and active thermal management on Raspberry Pi 5.</li>
+        </ul>
       </div>
 
       <div style="margin-top: 3rem; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2rem;">

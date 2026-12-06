@@ -74,7 +74,6 @@
   "description": "How to fix CORS errors in Next.js App Router (route.js) and Pages Router when consumed by external web clients or mobile apps.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "en",
-  "category": "Web & Code",
   "articleSection": "Web & Code",
   "keywords": "Nextjs, React, CORS, Webdev",
   "proficiencyLevel": "Intermediate",
@@ -159,9 +158,6 @@
 }
   </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -356,8 +352,15 @@
         </li>
       
         <li class="toc-item">
-          <a href="#frequently-asked-questions" class="toc-link">
+          <a href="#production-verification-amp-dynamic-multi-origin-handling" class="toc-link">
             <span class="toc-number">03</span>
+            <span class="toc-text">Production Verification &amp; Dynamic Multi-Origin Handling</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#frequently-asked-questions" class="toc-link">
+            <span class="toc-number">04</span>
             <span class="toc-text">Frequently Asked Questions</span>
           </a>
         <ul class="toc-sublist">
@@ -536,6 +539,34 @@ Bind your exact origin domain explicitly:</p>
     </div>
   </aside>
   
+<h2 id="production-verification-amp-dynamic-multi-origin-handling">Production Verification &amp; Dynamic Multi-Origin Handling</h2>
+<p>When deploying behind a reverse proxy or CDN (such as Cloudflare, Nginx, or Vercel Edge), verify both the <code>OPTIONS</code> preflight response and the actual <code>GET</code>/<code>POST</code> response headers using <code>curl</code>, making sure <code>Vary: Origin</code> is included whenever you dynamically reflect allowed origins:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copy code to clipboard" data-copy-label="Copy" data-copied-label="Copied">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">curl</span> <span class="tok-prop">-i</span> <span class="tok-prop">-X</span> <span class="tok-prop">OPTIONS</span> https://api.yourdomain.com/api/your-route \
+  <span class="tok-prop">-H</span> <span class="tok-str">&quot;Origin: https://app.clientdomain.com&quot;</span> \
+  <span class="tok-prop">-H</span> <span class="tok-str">&quot;Access-Control-Request-Method: POST&quot;</span>
+</code></pre>
+    </div>
+    
+<p>If you support multiple frontend domains (for instance staging previews and production), avoid returning <code>Access-Control-Allow-Origin: *</code> alongside <code>Access-Control-Allow-Credentials: true</code>, as browsers reject that combination unconditionally. Instead, validate the incoming <code>request.headers.get(&#39;origin&#39;)</code> against an allowlist array inside your Route Handler or Next.js Middleware, echo back the matched origin string, and include <code>&#39;Vary&#39;: &#39;Origin&#39;</code> so CDNs never serve cached headers meant for a different origin.</p>
 <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 <h3 id="why-did-this-endpoint-succeed-in-local-development-but-fail-in-production">Why did this endpoint succeed in local development but fail in production?</h3>
 <p>Local environments often share origin ports or run on localhost bypasses. Production brings distinct FQDNs, which immediately trigger browser preflight security policies.</p>

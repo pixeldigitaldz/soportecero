@@ -11,17 +11,15 @@
     <link rel="alternate" hreflang="es" href="https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html" />
     <link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html" />
 
-    <!-- Google AdSense Oficial -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645" crossorigin="anonymous"></script>
-
     <!-- Tipografía Editorial (Inter & JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script type="module" crossorigin src="/tools/assets/index-CnKNV0QI.js"></script>
     <link rel="stylesheet" crossorigin href="/tools/assets/index-BbNhc--3.css">
-
   
+    <!-- Canonical Path Guard for /index.html -->
+    <script>if(location.pathname.endsWith('/index.html')){history.replaceState(null,'',location.pathname.slice(0,-10)+location.search+location.hash);}</script>
     <!-- Structured Data JSON-LD -->
     <script type="application/ld+json">
       {
@@ -87,6 +85,29 @@
             "@type": "Answer",
             "text": "Si el tipo de interés de tu hipoteca es muy bajo (por ejemplo, menor al 2.5% o 3% fijo), la rentabilidad media histórica neta de fondos indexados globales (7% a 8% anual) supera con creces el ahorro en intereses de la hipoteca. Sin embargo, si la hipoteca supera el 4.5% o 5%, amortizar deuda ofrece un retorno garantizado libre de riesgo y exento de tributación."
           }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": "https://soportecero.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Calculadoras",
+          "item": "https://soportecero.com/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Guía Técnica de Amortización Francesa y Optimización de Hipotecas con Abonos a Capital",
+          "item": "https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html"
         }
       ]
     }
@@ -276,6 +297,27 @@
       font-size: 1.2rem;
     }
   }
+  /* Reserve layout space for CSR calculator mount & AdSense to prevent CLS */
+  #root {
+    min-height: 540px;
+  }
+  .sc-tools-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-bottom: 1.25rem;
+  }
+  .sc-tools-breadcrumbs a {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+  .sc-tools-breadcrumbs a:hover {
+    text-decoration: underline;
+  }
   /* SC-Tools AdSense Containers (Responsive & Strictly Contained) */
   .sc-tools-ad-outer {
     width: 100%;
@@ -319,7 +361,7 @@
     min-width: 0;
     overflow: hidden;
     text-align: center;
-    min-height: 100px;
+    min-height: 250px;
   }
   .sc-tools-ad-inner ins.adsbygoogle {
     display: block !important;
@@ -334,11 +376,10 @@
     display: block;
     margin: 0 auto;
   }
-  .sc-tools-ad-outer:has(ins.adsbygoogle[data-ad-status="unfilled"]),
-  .sc-tools-ad-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
-    display: none !important;
-  }
   @media (max-width: 768px) {
+    #root {
+      min-height: 460px;
+    }
     .sc-tools-ad-outer {
       margin-top: 1.25rem;
       padding: 0 0.75rem;
@@ -355,7 +396,6 @@
 
   </head>
   <body class="bg-[#0B0C10] text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
-    
     
     <script>window.__INITIAL_TOOL_ID__ = "calculadora-amortizacion-hipoteca-deuda";</script>
     <div id="root"></div>
@@ -377,6 +417,13 @@
     </div>
     <!-- /SC-Tools Ad Block -->
     <article class="max-w-5xl mx-auto px-4 py-12 text-slate-300 seo-static-content" role="article" aria-label="Simulador de Amortización de Hipoteca y Ahorro en Intereses | SoporteCero">
+      <nav class="sc-tools-breadcrumbs" aria-label="Ruta de navegación">
+        <a href="/">INICIO</a>
+        <span aria-hidden="true">/</span>
+        <a href="/tools/">CALCULADORAS</a>
+        <span aria-hidden="true">/</span>
+        <span style="color:#e2e8f0;">Suite Finanzas & Hipotecas</span>
+      </nav>
       <header class="seo-header">
         <span class="seo-header-tag">Suite Finanzas & Hipotecas</span>
         <h1 class="seo-h1">Guía Técnica de Amortización Francesa y Optimización de Hipotecas con Abonos a Capital</h1>
@@ -538,7 +585,30 @@
       </aside>
     </article>
   
-    
-
+  
+  <!-- Deferred Google AdSense Loader -->
+  <script>
+    (function() {
+      var loaded = false;
+      function loadAdSense() {
+        if (loaded) return;
+        loaded = true;
+        if (document.querySelector('script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]')) return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645';
+        s.crossOrigin = 'anonymous';
+        document.head.appendChild(s);
+      }
+      ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function(evt) {
+        window.addEventListener(evt, loadAdSense, { once: true, passive: true });
+      });
+      if (document.readyState === 'complete') {
+        setTimeout(loadAdSense, 2500);
+      } else {
+        window.addEventListener('load', function() { setTimeout(loadAdSense, 2500); }, { once: true });
+      }
+    })();
+  </script>
   </body>
 </html>

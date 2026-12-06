@@ -73,7 +73,6 @@
   "description": "Aprende a resolver el aviso API resolved without sending a response en Next.js Pages y App Router al manejar llamadas asíncronas o callbacks.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Web y Código",
   "articleSection": "Web y Código",
   "keywords": "Next.js, Node.js, React",
   "proficiencyLevel": "Intermediate",
@@ -133,10 +132,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Esta advertencia aparece también en App Router (app/api/.../route.ts)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No con ese mensaje exacto, porque App Router obliga a retornar explícitamente un objeto Response o NextResponse; si olvidas return en una función GET/POST, Next.js lanzará un error explícito indicando que el Route Handler no devolvió una respuesta válida."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Por qué ocurre el fallo cuando uso forEach con funciones async dentro de una API?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque Array.prototype.forEach no espera las promesas devueltas por el callback y la función padre termina antes de completar las operaciones asíncronas. Sustituye forEach por for...of con await o por await Promise.all(...)."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -343,27 +363,43 @@
           </a>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-en-desarrollo-y-casos-con-streaming-webhooks" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación en Desarrollo y Casos con Streaming / Webhooks</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#esta-advertencia-aparece-tambien-en-app-router-appapiroutets" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Esta advertencia aparece también en App Router (app/api/.../route.ts)?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#por-que-ocurre-el-fallo-cuando-uso-foreach-con-funciones-async-dentro-de-una-api" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué ocurre el fallo cuando uso forEach con funciones async dentro de una API?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="la-solucion-paso-a-paso">La Solución Paso a Paso</h2>
 <p><strong>Asegura el uso de async/await en tu controlador</strong>
 Si estás usando el Pages Router (<code>pages/api/...</code>), cada promesa ejecutada dentro del handler debe ser esperada antes de invocar <code>res.json()</code> o <code>res.send()</code>:</p>
@@ -466,6 +502,54 @@ Si utilizas el App Router (<code>app/api/.../route.js</code>), debes retornar un
 </code></pre>
     </div>
     
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-en-desarrollo-y-casos-con-streaming-webhooks">Verificación en Desarrollo y Casos con Streaming / Webhooks</h2>
+<p>Para confirmar que ninguna ruta deja promesas colgadas bajo concurrencia, revisa los registros del servidor durante pruebas de carga o peticiones consecutivas con <code>curl -i</code>:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">curl</span> <span class="tok-prop">-i</span> http://localhost:<span class="tok-num">3000</span>/api/usuarios
+</code></pre>
+    </div>
+    
+<p>Un caso habitual donde reaparece la advertencia ocurre en rutas con múltiples bifurcaciones (<code>if / else</code>) o bloques <code>try / catch</code> donde alguna rama ejecuta <code>res.status(400).json(...)</code> sin <code>return</code>, provocando que la ejecución continúe y vuelva a responder o termine sin promesa controlada. Utiliza siempre <code>return res.status(...).json(...)</code> en cada salida anticipada.</p>
+<p>Si implementas webhooks (por ejemplo Stripe o GitHub) o streaming de respuestas SSE en Pages Router y manejas manualmente <code>res.end()</code> o <code>res.write()</code>, recuerda desactivar el resolvedor falso positivo únicamente cuando sea intencional mediante <code>export const config = { api: { externalResolver: true } }</code>, asegurándote de que todas las ramas cierren explícitamente con <code>res.end()</code>.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="esta-advertencia-aparece-tambien-en-app-router-appapiroutets">¿Esta advertencia aparece también en App Router (<code>app/api/.../route.ts</code>)?</h3>
+<p>No con ese mensaje exacto, porque App Router obliga a retornar explícitamente un objeto <code>Response</code> o <code>NextResponse</code>; si olvidas <code>return</code> en una función <code>GET</code>/<code>POST</code>, Next.js lanzará un error explícito indicando que el Route Handler no devolvió una respuesta válida.</p>
+<h3 id="por-que-ocurre-el-fallo-cuando-uso-foreach-con-funciones-async-dentro-de-una-api">¿Por qué ocurre el fallo cuando uso <code>forEach</code> con funciones <code>async</code> dentro de una API?</h3>
+<p>Porque <code>Array.prototype.forEach</code> no espera las promesas devueltas por el callback y la función padre termina antes de completar las operaciones asíncronas. Sustituye <code>forEach</code> por <code>for...of</code> con <code>await</code> o por <code>await Promise.all(...)</code>.</p>
 
 
           <!-- Prevention Callout Card -->

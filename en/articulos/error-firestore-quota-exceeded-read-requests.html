@@ -76,7 +76,6 @@
   "description": "Learn how to fix Firestore Read quota exceeded errors using client-side cache persistence, pagination, and server aggregation counts.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "en",
-  "category": "Web & Code",
   "articleSection": "Web & Code",
   "keywords": "Firebase, Cloud Firestore, JavaScript, Optimization, NoSQL, Cloud",
   "proficiencyLevel": "Intermediate",
@@ -161,9 +160,6 @@
 }
   </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -358,8 +354,15 @@
         </li>
       
         <li class="toc-item">
-          <a href="#frequently-asked-questions-faq" class="toc-link">
+          <a href="#production-verification-amp-auditing-hidden-read-multipliers" class="toc-link">
             <span class="toc-number">03</span>
+            <span class="toc-text">Production Verification &amp; Auditing Hidden Read Multipliers</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#frequently-asked-questions-faq" class="toc-link">
+            <span class="toc-number">04</span>
             <span class="toc-text">Frequently Asked Questions (FAQ)</span>
           </a>
         <ul class="toc-sublist">
@@ -574,6 +577,35 @@ useEffect(() =&gt; {
     </div>
   </aside>
   
+<h2 id="production-verification-amp-auditing-hidden-read-multipliers">Production Verification &amp; Auditing Hidden Read Multipliers</h2>
+<p>After deploying cache persistence and cursor pagination, inspect the <strong>Cloud Firestore &gt; Usage</strong> dashboard and enable debug logging temporarily in development to verify that component re-renders are not re-triggering identical <code>getDocs</code> calls:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">JAVASCRIPT</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copy code to clipboard" data-copy-label="Copy" data-copied-label="Copied">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">import</span> { setLogLevel } <span class="tok-kw">from</span> <span class="tok-str">&quot;firebase/firestore&quot;</span>;
+<span class="tok-kw">if</span> (process.env.NODE_ENV === <span class="tok-str">&quot;development&quot;</span>) {
+  setLogLevel(<span class="tok-str">&quot;debug&quot;</span>);
+}
+</code></pre>
+    </div>
+    
+<p>Two often-overlooked sources of runaway read consumption are <strong>Firebase Console tab views</strong> (keeping the Firestore data viewer open in a browser tab counts toward reads on live collections) and <strong>Firestore Security Rules <code>get()</code> / <code>exists()</code> calls</strong>: every <code>get()</code> or <code>exists()</code> evaluation inside <code>firestore.rules</code> consumes billed document reads even when the client request itself is small. Cache custom claims in Firebase Auth tokens when possible, and place the most restrictive field checks before <code>get()</code> calls in your security rules.</p>
 <h2 id="frequently-asked-questions-faq">❓ Frequently Asked Questions (FAQ)</h2>
 <h3 id="what-time-does-the-daily-spark-quota-reset">What time does the daily Spark quota reset?</h3>
 <p>Firestore daily quotas reset at midnight Pacific Time (PST/PDT), which corresponds to 00:00 UTC-8.</p>

@@ -65,6 +65,18 @@ Reclaim unallocated disk space and rebuild index trees:
 OPTIMIZE TABLE wp_options, wp_posts, wp_postmeta, wp_comments;
 ```
 
+## Production Verification & Autoload Audit
+
+After running `OPTIMIZE TABLE`, check the total size of autoloaded rows inside `wp_options`. Even when a WordPress database looks small overall, a bloated `autoload = 'yes'` dataset forces PHP to load megabytes of stale plugin options into memory on every single HTTP request, quickly exhausting shared hosting entry processes and RAM limits:
+
+```sql
+SELECT ROUND(SUM(LENGTH(option_value)) / 1024 / 1024, 2) AS autoload_mb
+FROM wp_options
+WHERE autoload IN ('yes', 'on', 'auto');
+```
+
+Healthy WordPress installations keep autoloaded data well under **1 MB**. If your query reports more than 2–3 MB, inspect the top 20 largest rows (`ORDER BY LENGTH(option_value) DESC LIMIT 20`) to spot orphaned cache arrays left behind by uninstalled plugins or WooCommerce session tables (`wp_woocommerce_sessions`). Always export a full SQL backup via cPanel or `wp db export` before deleting unfamiliar option keys.
+
 ## 🛡️ Prevention Advice
 - **Avoid database logging plugins:** Offload analytics and redirect tracking to services like Cloudflare or GA4 rather than writing raw hits into MySQL tables.
 - **Automate maintenance:** Schedule monthly optimization cron tasks via WP-CLI or lightweight maintenance tools.

@@ -74,7 +74,6 @@
   "description": "¿Recibes el error 'docker: invalid reference format' al ejecutar docker run o docker build? Aprende a corregir sintaxis de comillas y rutas.",
   "image": "https://soportecero.com/og-image.png",
   "inLanguage": "es",
-  "category": "Sistemas y Servidores",
   "articleSection": "Sistemas y Servidores",
   "keywords": "Docker, DevOps, Sysadmin, Linux",
   "proficiencyLevel": "Intermediate",
@@ -134,10 +133,31 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Por qué falla docker run -v $(pwd):/app si mi carpeta tiene espacios?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "En Bash o Zsh, $(pwd) sin comillas divide la ruta en múltiples argumentos si el nombre de la carpeta contiene espacios (por ejemplo Proyectos Antigravity). Al encerrarlo como -v &quot;$(pwd):/app&quot;, Docker interpreta la ruta completa como un único volumen válido."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Puedo usar letras mayúsculas en el tag después de los dos puntos (:V1)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "El tag sí admite mayúsculas y puntos después de :, aunque por convención se usan minúsculas. Lo que Docker prohíbe de forma estricta es cualquier letra mayúscula en el nombre del repositorio o imagen antes de :."
+      }
+    }
+  ]
+}
+  </script>
     
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -331,27 +351,43 @@
           </a>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-de-variables-y-casos-frecuentes-en-cicd" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación de Variables y Casos Frecuentes en CI/CD</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#por-que-falla-docker-run-v-pwdapp-si-mi-carpeta-tiene-espacios" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué falla docker run -v $(pwd):/app si mi carpeta tiene espacios?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#puedo-usar-letras-mayusculas-en-el-tag-despues-de-los-dos-puntos-v1" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Puedo usar letras mayúsculas en el tag después de los dos puntos (:V1)?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
-    <span class="ad-slot-label">Publicidad</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="implementacion-tecnica-paso-a-paso">
           <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -491,6 +527,55 @@
         </li>
         
 </ol>
+
+
+  <!-- SC-InArticle -->
+  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Publicidad">
+    <span class="ad-slot-label">Publicidad</span>
+    <div class="ad-slot-inner">
+      <ins class="adsbygoogle"
+           style="display:block; text-align:center;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
+           data-ad-client="ca-pub-6956525438386645"
+           data-ad-slot="5381801020"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </aside>
+  
+<h2 id="verificacion-de-variables-y-casos-frecuentes-en-cicd">Verificación de Variables y Casos Frecuentes en CI/CD</h2>
+<p>Uno de los motivos más difíciles de detectar para <code>docker: invalid reference format</code> ocurre en pipelines de GitHub Actions, GitLab CI o scripts Bash cuando una variable de entorno utilizada en el nombre de la imagen o en un volumen está vacía o contiene espacios inesperados:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-cmt"># Si $IMAGE_TAG está vacía, Docker recibe &quot;miapp:&quot; y falla con invalid reference format</span>
+<span class="tok-kw">echo</span> <span class="tok-str">&quot;Imagen resuelta: ${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG:-latest}&quot;</span>
+<span class="tok-kw">docker</span> inspect <span class="tok-prop">--format</span>=<span class="tok-cmt">&#39;{{.Config.Image}}&#39; mi-contenedor 2&gt;/dev/null || true</span>
+</code></pre>
+    </div>
+    
+<p>Utiliza siempre valores por defecto en Bash (<code>${VAR:-latest}</code>) y encierra entre comillas dobles cualquier ruta que provenga de variables (<code>-v &quot;${DATA_DIR}:/data&quot;</code>). Además, recuerda que en las especificaciones OCI de Docker el nombre de la imagen solo admite minúsculas (<code>a-z</code>), dígitos (<code>0-9</code>) y separadores <code>.</code>, <code>_</code> o <code>-</code>; si pasas el nombre de una rama Git con <code>/</code> o mayúsculas (<code>Feature/Login</code>) como tag sin normalizarlo, Docker rechazará la referencia de inmediato.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="por-que-falla-docker-run-v-pwdapp-si-mi-carpeta-tiene-espacios">¿Por qué falla <code>docker run -v $(pwd):/app</code> si mi carpeta tiene espacios?</h3>
+<p>En Bash o Zsh, <code>$(pwd)</code> sin comillas divide la ruta en múltiples argumentos si el nombre de la carpeta contiene espacios (por ejemplo <code>Proyectos Antigravity</code>). Al encerrarlo como <code>-v &quot;$(pwd):/app&quot;</code>, Docker interpreta la ruta completa como un único volumen válido.</p>
+<h3 id="puedo-usar-letras-mayusculas-en-el-tag-despues-de-los-dos-puntos-v1">¿Puedo usar letras mayúsculas en el tag después de los dos puntos (<code>:V1</code>)?</h3>
+<p>El <em>tag</em> sí admite mayúsculas y puntos después de <code>:</code>, aunque por convención se usan minúsculas. Lo que Docker prohíbe de forma estricta es cualquier letra mayúscula en el nombre del repositorio o imagen antes de <code>:</code>.</p>
 
 
           <!-- Prevention Callout Card -->

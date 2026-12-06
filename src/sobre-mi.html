@@ -12,41 +12,52 @@
   <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   {{hreflang}}
-  <!-- JSON-LD ProfilePage Schema -->
+  <!-- JSON-LD ProfilePage + BreadcrumbList Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    "@id": "https://soportecero.com/sobre-mi.html#profilepage",
-    "url": "https://soportecero.com/sobre-mi.html",
-    "name": "Sobre Mí - Rodolfo Castro | Fundador de SoporteCero",
-    "inLanguage": "es",
-    "mainEntity": {
-      "@type": "Person",
-      "@id": "https://soportecero.com/sobre-mi.html#rodolfo-castro",
-      "name": "Rodolfo Castro",
-      "jobTitle": "Fundador, Desarrollador Full-Stack & Administrador de Sistemas",
-      "description": "Diseñador web, creador de aplicaciones e ingeniero de sistemas fundador de SoporteCero.",
-      "url": "https://soportecero.com/sobre-mi.html",
-      "email": "mailto:contacto@soportecero.com",
-      "worksFor": {
-        "@type": "Organization",
-        "@id": "https://soportecero.com/#organization",
-        "name": "SoporteCero",
-        "url": "https://soportecero.com/"
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": "https://soportecero.com/sobre-mi.html#profilepage",
+        "url": "https://soportecero.com/sobre-mi.html",
+        "name": "Sobre Mí - Rodolfo Castro | Fundador de SoporteCero",
+        "inLanguage": "es",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://soportecero.com/sobre-mi.html#rodolfo-castro",
+          "name": "Rodolfo Castro",
+          "jobTitle": "Fundador, Desarrollador Full-Stack & Administrador de Sistemas",
+          "description": "Diseñador web, creador de aplicaciones e ingeniero de sistemas fundador de SoporteCero.",
+          "url": "https://soportecero.com/sobre-mi.html",
+          "email": "mailto:contacto@soportecero.com",
+          "worksFor": {
+            "@type": "Organization",
+            "@id": "https://soportecero.com/#organization",
+            "name": "SoporteCero",
+            "url": "https://soportecero.com/"
+          },
+          "knowsAbout": [
+            "Linux Server Administration",
+            "Docker & Container Security",
+            "Nginx Reverse Proxy",
+            "Linux Gaming & Vulkan/Proton Optimization",
+            "Full-Stack Web Development"
+          ],
+          "sameAs": [
+            "https://soportecero.com/nosotros.html#rodolfo-castro",
+            "https://www.pixeldigitaldz.online/links"
+          ]
+        }
       },
-      "knowsAbout": [
-        "Linux Server Administration",
-        "Docker & Container Security",
-        "Nginx Reverse Proxy",
-        "Linux Gaming & Vulkan/Proton Optimization",
-        "Full-Stack Web Development"
-      ],
-      "sameAs": [
-        "https://soportecero.com/nosotros.html#rodolfo-castro",
-        "https://www.pixeldigitaldz.online/links"
-      ]
-    }
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://soportecero.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Sobre Mí", "item": "https://soportecero.com/sobre-mi.html" }
+        ]
+      }
+    ]
   }
   </script>
   <!-- Google Fonts (Inter & JetBrains Mono) -->
@@ -65,10 +76,6 @@
       document.documentElement.setAttribute('data-theme', 'light');
     }
   </script>
-
-  <!-- Google AdSense Verification Code -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956525438386645"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 

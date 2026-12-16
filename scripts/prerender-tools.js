@@ -8,6 +8,18 @@ const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const TOOLS_DIR = path.join(PROJECT_ROOT, 'tools');
 const TEMPLATE_PATH = path.join(TOOLS_DIR, 'index.html');
+const RECOVERY_CONFIG_PATH = path.join(PROJECT_ROOT, 'config', 'seo-recovery.json');
+
+let recoveryConfig = { enableAdsense: false, indexTools: false };
+if (fs.existsSync(RECOVERY_CONFIG_PATH)) {
+  try {
+    recoveryConfig = { ...recoveryConfig, ...JSON.parse(fs.readFileSync(RECOVERY_CONFIG_PATH, 'utf-8')) };
+  } catch (err) {
+    console.warn('[PRERENDER] Advertencia al leer seo-recovery.json:', err.message);
+  }
+}
+const TOOLS_ROBOTS_CONTENT = recoveryConfig.indexTools ? 'index, follow' : 'noindex, follow';
+const TOOLS_ADSENSE_ENABLED = Boolean(recoveryConfig.enableAdsense);
 
 // Helper to copy directory recursively
 function copyDirSync(src, dest) {
@@ -1708,8 +1720,9 @@ let generatedCount = 0;
 for (const tool of TOOLS_CONFIG) {
   let html = baseTemplate;
 
-  // 1. Update Title and Meta Description
+  // 1. Update Title, Robots and Meta Description
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${tool.title}</title>`);
+  html = html.replace(/<meta name="robots" content="[\s\S]*?"\s*\/?>/i, `<meta name="robots" content="${TOOLS_ROBOTS_CONTENT}" />`);
   html = html.replace(/<meta name="description" content="[\s\S]*?"\s*\/?>/i, `<meta name="description" content="${tool.description}" />`);
 
   // 2. Update Canonicals and Hreflang
@@ -1743,7 +1756,7 @@ for (const tool of TOOLS_CONFIG) {
   const articleBlock = `
     <script>window.__INITIAL_TOOL_ID__ = "${tool.toolId}";</script>
     <div id="root"></div>
-    ${TOOLS_AD_TOP_HTML}
+    ${TOOLS_ADSENSE_ENABLED ? TOOLS_AD_TOP_HTML : ''}
     <article class="max-w-5xl mx-auto px-4 py-12 text-slate-300 seo-static-content" role="article" aria-label="${tool.title}">
       <nav class="sc-tools-breadcrumbs" aria-label="Ruta de navegación">
         <a href="/">INICIO</a>
@@ -1761,12 +1774,14 @@ for (const tool of TOOLS_CONFIG) {
       </header>
       ${tool.articleHtml}
       ${TOOLS_NAV_FOOTER_HTML}
-      ${TOOLS_AD_BOTTOM_HTML}
+      ${TOOLS_ADSENSE_ENABLED ? TOOLS_AD_BOTTOM_HTML : ''}
     </article>
   `;
 
   html = html.replace('<div id="root"></div>', articleBlock);
-  html = html.replace('</body>', `${DEFERRED_ADSENSE_HTML}\n  </body>`);
+  if (TOOLS_ADSENSE_ENABLED) {
+    html = html.replace('</body>', `${DEFERRED_ADSENSE_HTML}\n  </body>`);
+  }
 
   const destPath = path.join(TOOLS_DIR, tool.filename);
   fs.writeFileSync(destPath, html, 'utf-8');
@@ -1825,6 +1840,7 @@ const hubCardsHtml = TOOLS_CONFIG.map(t => `
 `).join('\n');
 
 let hubHtml = baseTemplate
+  .replace(/<meta name="robots" content="[\s\S]*?"\s*\/?>/i, `<meta name="robots" content="${TOOLS_ROBOTS_CONTENT}" />`)
   .replace(/<link rel="canonical" href="[\s\S]*?"\s*\/?>/i, `<link rel="canonical" href="${hubCanonical}" />`)
   .replace(/<link rel="alternate" hreflang="es" href="[\s\S]*?"\s*\/?>/i, `<link rel="alternate" hreflang="es" href="${hubCanonical}" />`)
   .replace(/<link rel="alternate" hreflang="x-default" href="[\s\S]*?"\s*\/?>/i, `<link rel="alternate" hreflang="x-default" href="${hubCanonical}" />`);
@@ -1839,7 +1855,7 @@ hubHtml = hubHtml.replace('</head>', hubHeadInjection);
 
 const hubArticleBlock = `
     <div id="root"></div>
-    ${TOOLS_AD_TOP_HTML}
+    ${TOOLS_ADSENSE_ENABLED ? TOOLS_AD_TOP_HTML : ''}
     <article class="max-w-5xl mx-auto px-4 py-12 text-slate-300 seo-static-content" role="article" aria-label="Directorio de Calculadoras Financieras SoporteCero">
       <nav class="sc-tools-breadcrumbs" aria-label="Ruta de navegación">
         <a href="/">INICIO</a>
@@ -1868,7 +1884,9 @@ const hubArticleBlock = `
     </article>
 `;
 hubHtml = hubHtml.replace('<div id="root"></div>', hubArticleBlock);
-hubHtml = hubHtml.replace('</body>', `${DEFERRED_ADSENSE_HTML}\n  </body>`);
+if (TOOLS_ADSENSE_ENABLED) {
+  hubHtml = hubHtml.replace('</body>', `${DEFERRED_ADSENSE_HTML}\n  </body>`);
+}
 fs.writeFileSync(TEMPLATE_PATH, hubHtml, 'utf-8');
 console.log('[PRERENDER] Generado exitosamente Hub pre-renderizado: tools/index.html (canonical /tools/)');
 

@@ -7,16 +7,12 @@
   <title>Error: Internet Connection Loss due to DNS Failure in Docker (Umbrel OS) | SoporteCero</title>
   <meta name="description" content="Learn how to resolve the network block where your containers in Umbrel lose access to the outside due to conflicts with the internal DNS resolver.">
   <meta name="keywords" content="Umbrel, Docker, DNS">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://soportecero.com/en/articulos/error-docker-dns-umbrel.html">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   
-  
-  <link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/error-docker-dns-umbrel.html" />
-  <link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/error-docker-dns-umbrel.html" />
-  <link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/error-docker-dns-umbrel.html" />
   
   <link rel="alternate" type="text/markdown" href="https://soportecero.com/en/articulos/error-docker-dns-umbrel.md" title="Markdown version for AI Agents">
   <link rel="llms-txt" href="https://soportecero.com/llms.txt">
@@ -169,7 +165,6 @@
       </a>
       <nav aria-label="Main Navigation">
         <ul>
-          <li><a href="/tools/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg><span>Calculators</span></a></li>
           <li><a href="/en/categories/systems.html">Systems &amp; Servers</a></li>
           <li><a href="/en/categories/gaming.html">Gaming Tech</a></li>
           <li><a href="/en/categories/web.html">Web &amp; Code</a></li>
@@ -372,22 +367,6 @@
 <h2 id="root-cause-amp-technical-mechanics">Root Cause &amp; Technical Mechanics</h2>
 <p>Docker containers attached to user-defined bridge networks (which Umbrel OS uses for all apps) receive <code>/etc/resolv.conf</code> pointing to Docker&#39;s embedded DNS server at <code>127.0.0.11</code>. When a container resolves an external domain like <code>registry-1.docker.io</code>, <code>127.0.0.11</code> forwards the query to the upstream nameservers listed in the host&#39;s <code>/etc/resolv.conf</code>.</p>
 <p>Here is where Umbrel OS (Debian/Ubuntu-based) breaks: if the host uses <code>systemd-resolved</code>, <code>/etc/resolv.conf</code> contains <code>nameserver 127.0.0.53</code>. Because <code>127.0.0.53</code> is a loopback address, a container&#39;s network namespace cannot route to it. Docker attempts to strip <code>127.0.0.x</code> entries and read <code>/run/systemd/resolve/resolv.conf</code> instead—or falls back to Google&#39;s <code>8.8.8.8</code>—which fails if <code>systemd-resolved</code> is misconfigured, if your router hands out an IPv6 DNS server that lacks IPv6 routing, or if you pointed your router&#39;s DHCP DNS to a Pi-hole/AdGuard container running on the <em>same</em> Umbrel machine (creating a circular dependency when Docker restarts).</p>
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Advertisement">
-    <span class="ad-slot-label">Advertisement</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="step-by-step-technical-implementation">
           <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -652,19 +631,7 @@ Containers using <code>network_mode: host</code> read the host&#39;s <code>/etc/
         </div>
       </div>
 
-      <!-- SC-PostBottom (Display Horizontal / Responsive, Strictly Contained) -->
-      <aside class="ad-slot-wrapper ad-slot-wrapper--post-bottom" aria-label="Advertisement">
-        <span class="ad-slot-label">Advertisement</span>
-        <div class="ad-slot-inner">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-6956525438386645"
-               data-ad-slot="6471521412"
-               data-ad-format="auto"
-               data-full-width-responsive="false"></ins>
-          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-        </div>
-      </aside>
+      
       
     </article>
 

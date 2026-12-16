@@ -20,6 +20,20 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 };
 
+// Recovery flags: keep paused sections out of Google Search index while letting bots see noindex
+const PAUSE_EN_INDEXING = true;
+const PAUSE_TOOLS_INDEXING = true;
+
+// Canonical 301 consolidation for overlapping/duplicate guides
+const DUPLICATE_REDIRECTS = {
+  '/articulos/error-nginx-502-bad-gateway-php-fpm-sock.html': '/articulos/error-bad-gateway-502-nginx-upstream.html',
+  '/articulos/error-nginx-111-connection-refused-upstream.html': '/articulos/error-bad-gateway-502-nginx-upstream.html',
+  '/articulos/error-proton-dxvk-cache-stutter.html': '/articulos/stuttering-juegos-proton-dxvk-cache.html',
+  '/articulos/crasheo-memoria-swap-linux.html': '/articulos/optimizar-memoria-swap-linux.html',
+  '/articulos/error-cors-express-nodejs-header.html': '/articulos/error-cors.html',
+  '/articulos/error-npm-fix-broken-dependencies.html': '/articulos/error-npm-peer-dependency-conflicts-eresolve.html'
+};
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
@@ -44,6 +58,9 @@ export default {
     }
     if (url.pathname === '/en/contacto.html') {
       return Response.redirect('https://soportecero.com/en/contact.html', 301);
+    }
+    if (DUPLICATE_REDIRECTS[url.pathname]) {
+      return Response.redirect(`https://soportecero.com${DUPLICATE_REDIRECTS[url.pathname]}`, 301);
     }
 
     // Handle CORS preflight for agent endpoints
@@ -97,6 +114,7 @@ export default {
           status: 200,
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
+            'X-Robots-Tag': 'noindex, nofollow',
             ...CORS_HEADERS,
             ...SECURITY_HEADERS
           }
@@ -116,6 +134,7 @@ export default {
         status: 200,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
+          'X-Robots-Tag': 'noindex, nofollow',
           ...CORS_HEADERS,
           ...SECURITY_HEADERS
         }
@@ -137,6 +156,7 @@ export default {
         status: 200,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
+          'X-Robots-Tag': 'noindex, nofollow',
           ...CORS_HEADERS,
           ...SECURITY_HEADERS
         }
@@ -154,6 +174,7 @@ export default {
           status: 200,
           headers: {
             'Content-Type': 'text/markdown; charset=utf-8',
+            'X-Robots-Tag': 'noindex, follow',
             'x-markdown-tokens': tokenEstimate.toString(),
             'Access-Control-Allow-Origin': '*',
             'Vary': 'Accept',
@@ -176,6 +197,8 @@ export default {
           status: 200,
           headers: {
             'Content-Type': 'text/markdown; charset=utf-8',
+            'X-Robots-Tag': 'noindex, follow',
+            'Link': `<https://soportecero.com${url.pathname}>; rel="canonical"`,
             'x-markdown-tokens': tokenEstimate.toString(),
             'Access-Control-Allow-Origin': '*',
             'Vary': 'Accept',
@@ -211,8 +234,28 @@ export default {
       '</.well-known/mcp/server-card.json>; rel="service-desc"',
       '</auth.md>; rel="describedby"',
       '</llms.txt>; rel="service-doc"'
-    ].join(', ');
-    newHeaders.set('Link', linkHeaders);
+    ];
+
+    // Prevent Google Search from indexing raw Markdown/discovery duplicates while preserving AI agent access
+    const isAgentDiscoveryOrMd =
+      url.pathname.endsWith('.md') ||
+      url.pathname.startsWith('/llms') ||
+      url.pathname.startsWith('/.well-known/');
+
+    if (isAgentDiscoveryOrMd) {
+      newHeaders.set('X-Robots-Tag', 'noindex, follow');
+      if (url.pathname.includes('/articulos/') && url.pathname.endsWith('.md')) {
+        const htmlPath = url.pathname.replace(/\.md$/, '.html');
+        linkHeaders.push(`<https://soportecero.com${htmlPath}>; rel="canonical"`);
+      }
+    } else if (
+      (PAUSE_EN_INDEXING && (url.pathname === '/en/' || url.pathname.startsWith('/en/'))) ||
+      (PAUSE_TOOLS_INDEXING && (url.pathname === '/tools/' || (url.pathname.startsWith('/tools/') && !url.pathname.startsWith('/tools/assets/'))))
+    ) {
+      newHeaders.set('X-Robots-Tag', 'noindex, follow');
+    }
+
+    newHeaders.set('Link', linkHeaders.join(', '));
 
     // CORS for discovery endpoints
     if (url.pathname.startsWith('/.well-known/') || url.pathname === '/auth.md' || url.pathname.startsWith('/llms')) {

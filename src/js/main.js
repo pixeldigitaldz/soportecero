@@ -4,8 +4,10 @@
  * static pagination preservation, code copy actions, and WebMCP registration.
  */
 
+const ENABLE_ADSENSE = false;
+
 function initDeferredAdSense() {
-  if (typeof window === 'undefined' || window.__adsenseLoaderInitialized) return;
+  if (!ENABLE_ADSENSE || typeof window === 'undefined' || window.__adsenseLoaderInitialized) return;
   window.__adsenseLoaderInitialized = true;
 
   let loaded = false;

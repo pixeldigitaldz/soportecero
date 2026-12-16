@@ -7,16 +7,12 @@
   <title>NVIDIA Wayland Gaming Stuttering & Flickering in Linux | SoporteCero</title>
   <meta name="description" content="Experiencing screen flickering or stuttering with NVIDIA GPUs on Wayland compositors (KDE 6, Hyprland, GNOME)? Enable Explicit Sync & DRM modeset.">
   <meta name="keywords" content="NVIDIA, Wayland, Gaming, Linux">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://soportecero.com/en/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html">
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   
-  
-  <link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html" />
-  <link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html" />
-  <link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html" />
   
   <link rel="alternate" type="text/markdown" href="https://soportecero.com/en/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.md" title="Markdown version for AI Agents">
   <link rel="llms-txt" href="https://soportecero.com/llms.txt">
@@ -170,7 +166,6 @@
       </a>
       <nav aria-label="Main Navigation">
         <ul>
-          <li><a href="/tools/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg><span>Calculators</span></a></li>
           <li><a href="/en/categories/systems.html">Systems &amp; Servers</a></li>
           <li><a href="/en/categories/gaming.html">Gaming Tech</a></li>
           <li><a href="/en/categories/web.html">Web &amp; Code</a></li>
@@ -374,22 +369,6 @@
 <p>On Linux, open-source Mesa drivers (AMD and Intel) traditionally used <strong>implicit synchronization</strong>, where the kernel tracks buffer dependencies internally via <code>dma_buf</code> reservations. When an application submits a frame to the Wayland compositor, the kernel automatically blocks scanout until the GPU signals completion.</p>
 <p>NVIDIA&#39;s proprietary kernel module (<code>nvidia-drm.ko</code>), however, is architected around <strong>explicit synchronization</strong>. Under explicit sync, the client and compositor exchange explicit timeline sync objects (<code>drm_syncobj</code>) via the Wayland <code>linux-drm-syncobj-v1</code> protocol. Prior to NVIDIA driver <code>555.58</code> and XWayland <code>24.1</code>, the Wayland protocol stack lacked standardized explicit sync primitives for X11-bridged games. As a result, XWayland submitted buffers to the compositor without waiting for NVIDIA&#39;s GPU command queue to flush, causing the compositor to display incomplete or previous backbuffers—producing severe frame-order jitter, black flashes, and tearing in DXVK/VKD3D titles.</p>
 <p>Additionally, if <code>nvidia-drm.modeset=1</code> is omitted from the kernel command line, <code>nvidia-drm</code> refuses to expose atomic modesetting and PRIME display offload capabilities, forcing compositors into slow software-copy fallbacks.</p>
-
-
-  <!-- SC-InArticle -->
-  <aside class="ad-slot-wrapper ad-slot-wrapper--in-article" aria-label="Advertisement">
-    <span class="ad-slot-label">Advertisement</span>
-    <div class="ad-slot-inner">
-      <ins class="adsbygoogle"
-           style="display:block; text-align:center;"
-           data-ad-layout="in-article"
-           data-ad-format="fluid"
-           data-ad-client="ca-pub-6956525438386645"
-           data-ad-slot="5381801020"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </aside>
-  
 <h2 id="step-by-step-technical-implementation">
           <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
@@ -684,19 +663,7 @@ Only temporarily for testing. With <code>nvidia-drm.modeset=1</code> and driver 
         </div>
       </div>
 
-      <!-- SC-PostBottom (Display Horizontal / Responsive, Strictly Contained) -->
-      <aside class="ad-slot-wrapper ad-slot-wrapper--post-bottom" aria-label="Advertisement">
-        <span class="ad-slot-label">Advertisement</span>
-        <div class="ad-slot-inner">
-          <ins class="adsbygoogle"
-               style="display:block"
-               data-ad-client="ca-pub-6956525438386645"
-               data-ad-slot="6471521412"
-               data-ad-format="auto"
-               data-full-width-responsive="false"></ins>
-          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-        </div>
-      </aside>
+      
       
     </article>
 

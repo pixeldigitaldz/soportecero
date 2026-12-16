@@ -13,6 +13,29 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(PROJECT_ROOT, 'src');
 const CONTENT_DIR = path.join(PROJECT_ROOT, 'content', 'posts');
 const DIST_DIR = PROJECT_ROOT;
+const RECOVERY_CONFIG_PATH = path.join(PROJECT_ROOT, 'config', 'seo-recovery.json');
+
+let recoveryConfig = {
+  enableAdsense: false,
+  indexEnglish: false,
+  indexTools: false,
+  indexedSlugs: [],
+  redirects301: {}
+};
+if (fs.existsSync(RECOVERY_CONFIG_PATH)) {
+  try {
+    recoveryConfig = { ...recoveryConfig, ...JSON.parse(fs.readFileSync(RECOVERY_CONFIG_PATH, 'utf-8')) };
+  } catch (err) {
+    console.warn('[CONFIG] Advertencia al leer config/seo-recovery.json:', err.message);
+  }
+}
+
+const ENABLE_ADSENSE = Boolean(recoveryConfig.enableAdsense);
+const INDEX_ENGLISH = Boolean(recoveryConfig.indexEnglish);
+const INDEX_TOOLS = Boolean(recoveryConfig.indexTools);
+const INDEXED_SLUGS_SET = new Set(recoveryConfig.indexedSlugs || []);
+const USE_ALLOWLIST = INDEXED_SLUGS_SET.size > 0;
+const REDIRECTS_301 = recoveryConfig.redirects301 || {};
 
 // Category mapping helper for index card filtering
 const CATEGORY_MAP_ES = {
@@ -220,14 +243,14 @@ function generateDirectoryIndex(posts, lang = 'es') {
 // Helper to inject hreflang and lang_selector into static files
 function compileStaticPage(srcPath, destPath, urlPathEs, urlPathEn, lang = 'es') {
   let content = fs.readFileSync(srcPath, 'utf-8');
-  const hreflang = `
+  const hreflang = INDEX_ENGLISH ? `
   <link rel="alternate" hreflang="es" href="https://soportecero.com/${urlPathEs}" />
   <link rel="alternate" hreflang="en" href="https://soportecero.com/en/${urlPathEn}" />
   <link rel="alternate" hreflang="x-default" href="https://soportecero.com/${urlPathEs}" />
-  `;
+  ` : '';
   content = content.replace('{{hreflang}}', hreflang);
 
-  if (urlPathEs.includes('legal/')) {
+  if (urlPathEs.includes('legal/') || (lang === 'en' && !INDEX_ENGLISH)) {
     content = content.replace(
       /<meta\s+name=["']robots["']\s+content=["'][^"']*["']\s*\/?>/i,
       '<meta name="robots" content="noindex, follow">'
@@ -351,7 +374,7 @@ function formatToCText(text) {
 }
 
 // Custom post-processor for HTML content to inject SoporteCero layouts
-function postProcessHtml(rawHtml, lang = 'es') {
+function postProcessHtml(rawHtml, lang = 'es', includeAds = ENABLE_ADSENSE) {
   let html = rawHtml;
   let parsedSteps = [];
   let parsedFaqs = [];
@@ -758,9 +781,11 @@ ${itemsHtml}
   }
 
   // Insert from back to front so earlier indices stay valid
-  for (let i = insertionOffsets.length - 1; i >= 0; i--) {
-    const pos = insertionOffsets[i];
-    html = html.slice(0, pos) + '\n' + inArticleAdHtml + '\n' + html.slice(pos);
+  if (includeAds) {
+    for (let i = insertionOffsets.length - 1; i >= 0; i--) {
+      const pos = insertionOffsets[i];
+      html = html.slice(0, pos) + '\n' + inArticleAdHtml + '\n' + html.slice(pos);
+    }
   }
 
   return {
@@ -787,7 +812,18 @@ function build() {
   }
   fs.mkdirSync(enArticulosDir, { recursive: true });
 
-  // 2. Copy asset folders directly
+  // 2. Sync AdSense flag into src/js/main.js and copy asset folders directly
+  const srcMainJsPath = path.join(SRC_DIR, 'js', 'main.js');
+  if (fs.existsSync(srcMainJsPath)) {
+    const mainJsRaw = fs.readFileSync(srcMainJsPath, 'utf-8');
+    const mainJsSynced = mainJsRaw.replace(
+      /const ENABLE_ADSENSE = (?:true|false);/,
+      `const ENABLE_ADSENSE = ${ENABLE_ADSENSE};`
+    );
+    if (mainJsSynced !== mainJsRaw) {
+      fs.writeFileSync(srcMainJsPath, mainJsSynced, 'utf-8');
+    }
+  }
   copyDirSync(path.join(SRC_DIR, 'css'), path.join(DIST_DIR, 'css'));
   copyDirSync(path.join(SRC_DIR, 'js'), path.join(DIST_DIR, 'js'));
 
@@ -917,19 +953,67 @@ function build() {
   postsEs.sort((a, b) => new Date(b.date) - new Date(a.date));
   postsEn.sort((a, b) => new Date(b.date) - new Date(a.date));
 
+  const indexedPostsEs = USE_ALLOWLIST
+    ? postsEs.filter(p => INDEXED_SLUGS_SET.has(p.filename) && !REDIRECTS_301[`/articulos/${p.filename}.html`])
+    : postsEs.filter(p => !REDIRECTS_301[`/articulos/${p.filename}.html`]);
+
+  console.log(`[SEO-RECOVERY] ES indexables: ${indexedPostsEs.length}/${postsEs.length} | EN indexable: ${INDEX_ENGLISH} | Tools indexable: ${INDEX_TOOLS} | AdSense: ${ENABLE_ADSENSE}`);
+
+  const buildPostBottomAdHtml = (isEnLang) => {
+    if (!ENABLE_ADSENSE) return '';
+    const label = isEnLang ? 'Advertisement' : 'Publicidad';
+    return `
+      <!-- SC-PostBottom (Display Horizontal / Responsive, Strictly Contained) -->
+      <aside class="ad-slot-wrapper ad-slot-wrapper--post-bottom" aria-label="${label}">
+        <span class="ad-slot-label">${label}</span>
+        <div class="ad-slot-inner">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-6956525438386645"
+               data-ad-slot="6471521412"
+               data-ad-format="auto"
+               data-full-width-responsive="false"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+      </aside>`;
+  };
+
+  const buildHomeAdHtml = (isEnLang) => {
+    if (!ENABLE_ADSENSE) return '';
+    const label = isEnLang ? 'Advertisement' : 'Publicidad';
+    return `
+      <!-- SC-PostBottom (Homepage Single Discreet Display Slot below main grid) -->
+      <aside class="ad-slot-wrapper ad-slot-wrapper--home" aria-label="${label}">
+        <span class="ad-slot-label">${label}</span>
+        <div class="ad-slot-inner">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-6956525438386645"
+               data-ad-slot="6471521412"
+               data-ad-format="auto"
+               data-full-width-responsive="false"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+      </aside>`;
+  };
+
   // 7. Compile Spanish article pages (with Hreflang and Rich Schemas)
   for (let post of postsEs) {
-    const { contentHtml, preventionHtml, steps, faqs } = postProcessHtml(post.rawHtml, 'es');
+    const isRedirectedDuplicate = Boolean(REDIRECTS_301[`/articulos/${post.filename}.html`]);
+    const isIndexableEs = !isRedirectedDuplicate && (!USE_ALLOWLIST || INDEXED_SLUGS_SET.has(post.filename));
+    const { contentHtml, preventionHtml, steps, faqs } = postProcessHtml(post.rawHtml, 'es', ENABLE_ADSENSE);
     
-    // Check if English translation exists
+    // Check if English translation exists (only emit hreflang when EN indexing is enabled)
     const hasEnTranslation = postsEn.some(p => p.filename === post.filename);
-    const hreflang = hasEnTranslation ? `
+    const hreflang = (INDEX_ENGLISH && isIndexableEs && hasEnTranslation) ? `
   <link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/${post.filename}.html" />
   <link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/${post.filename}.html" />
   <link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/${post.filename}.html" />
   ` : '';
 
-    const relatedPosts = getRelatedPosts(post, postsEs);
+    // Always link related posts only toward indexable flagship guides to concentrate PageRank
+    const relatedPoolEs = indexedPostsEs.length > 0 ? indexedPostsEs : postsEs;
+    const relatedPosts = getRelatedPosts(post, relatedPoolEs);
 
     const relatedCardsHtml = relatedPosts.map(rp => {
       const firstTag = rp.tags && rp.tags.length > 0 ? `<span class="card-tag">${rp.tags[0]}</span>` : '';
@@ -1068,8 +1152,13 @@ function build() {
 
     const keywordsStr = post.tags ? post.tags.join(', ') : '';
     const articleTagsMeta = (post.tags || []).map(t => `<meta property="article:tag" content="${t}">`).join('\n  ');
+    const canonicalPathEs = REDIRECTS_301[`/articulos/${post.filename}.html`] || `/articulos/${post.filename}.html`;
+    const canonicalUrlEs = `https://soportecero.com${canonicalPathEs}`;
+    const robotsMetaEs = isIndexableEs ? 'index, follow' : 'noindex, follow';
 
     const postHtml = postTemplateEs
+      .replace(/\{\{robots_meta\}\}/g, robotsMetaEs)
+      .replace(/\{\{canonical_url\}\}/g, canonicalUrlEs)
       .replace(/\{\{title\}\}/g, post.title)
       .replace(/\{\{description\}\}/g, post.description)
       .replace(/\{\{category_link\}\}/g, categoryLinkHtml)
@@ -1081,6 +1170,7 @@ function build() {
       .replace(/\{\{content\}\}/g, contentHtml)
       .replace(/\{\{prevention\}\}/g, preventionHtml)
       .replace(/\{\{related\}\}/g, relatedCardsHtml)
+      .replace(/\{\{post_bottom_ad\}\}/g, buildPostBottomAdHtml(false))
       .replace(/\{\{schema\}\}/g, schemaScriptHtml)
       .replace(/\{\{hreflang\}\}/g, hreflang)
       .replace(/\{\{lang_selector\}\}/g, langSelector)
@@ -1091,16 +1181,16 @@ function build() {
     if (fs.existsSync(path.join(CONTENT_DIR, `${post.filename}.md`))) {
       fs.copyFileSync(path.join(CONTENT_DIR, `${post.filename}.md`), path.join(DIST_DIR, 'articulos', `${post.filename}.md`));
     }
-    console.log(`[POST ES] Compilado: articulos/${post.filename}.html`);
+    console.log(`[POST ES] Compilado (${robotsMetaEs}): articulos/${post.filename}.html`);
   }
 
-  // 8. Compile English article pages (with Hreflang and Rich Schemas)
+  // 8. Compile English article pages (paused with noindex when INDEX_ENGLISH === false)
   for (let post of postsEn) {
-    const { contentHtml, preventionHtml, steps, faqs } = postProcessHtml(post.rawHtml, 'en');
+    const { contentHtml, preventionHtml, steps, faqs } = postProcessHtml(post.rawHtml, 'en', ENABLE_ADSENSE);
     
     // Check if Spanish counterpart exists
     const hasEsCounterpart = postsEs.some(p => p.filename === post.filename);
-    const hreflang = hasEsCounterpart ? `
+    const hreflang = (INDEX_ENGLISH && hasEsCounterpart) ? `
   <link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/${post.filename}.html" />
   <link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/${post.filename}.html" />
   <link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/${post.filename}.html" />
@@ -1245,8 +1335,11 @@ function build() {
 
     const keywordsStr = post.tags ? post.tags.join(', ') : '';
     const articleTagsMeta = (post.tags || []).map(t => `<meta property="article:tag" content="${t}">`).join('\n  ');
+    const robotsMetaEn = INDEX_ENGLISH ? 'index, follow' : 'noindex, follow';
 
     const postHtml = postTemplateEn
+      .replace(/\{\{robots_meta\}\}/g, robotsMetaEn)
+      .replace(/\{\{canonical_url\}\}/g, pageUrl)
       .replace(/\{\{title\}\}/g, post.title)
       .replace(/\{\{description\}\}/g, post.description)
       .replace(/\{\{category_link\}\}/g, categoryLinkHtml)
@@ -1258,6 +1351,7 @@ function build() {
       .replace(/\{\{content\}\}/g, contentHtml)
       .replace(/\{\{prevention\}\}/g, preventionHtml)
       .replace(/\{\{related\}\}/g, relatedCardsHtml)
+      .replace(/\{\{post_bottom_ad\}\}/g, buildPostBottomAdHtml(true))
       .replace(/\{\{schema\}\}/g, schemaScriptHtml)
       .replace(/\{\{hreflang\}\}/g, hreflang)
       .replace(/\{\{lang_selector\}\}/g, langSelector)
@@ -1268,7 +1362,7 @@ function build() {
     if (fs.existsSync(path.join(contentDirEn, `${post.filename}.md`))) {
       fs.copyFileSync(path.join(contentDirEn, `${post.filename}.md`), path.join(DIST_DIR, 'en', 'articulos', `${post.filename}.md`));
     }
-    console.log(`[POST EN] Compilado: en/articulos/${post.filename}.html`);
+    console.log(`[POST EN] Compilado (${robotsMetaEn}): en/articulos/${post.filename}.html`);
   }
 
   // 9. Generate Search JSON Indexes & Paginated Home Pages (ES + EN)
@@ -1367,7 +1461,7 @@ function build() {
   // Write lightweight JSON search indexes for client-side instant filtering/WebMCP
   fs.writeFileSync(
     path.join(DIST_DIR, 'search-index.es.json'),
-    JSON.stringify(postsEs.map(p => ({
+    JSON.stringify(indexedPostsEs.map(p => ({
       title: p.title,
       category: p.category,
       categorySlug: CATEGORY_MAP_ES[p.category] || 'all',
@@ -1392,13 +1486,13 @@ function build() {
     'utf-8'
   );
 
-  // Spanish Home + Paginated Archive (/pagina/2.html..N)
+  // Spanish Home + Paginated Archive (/pagina/2.html..N) — strictly flagship ES guides
   const indexTemplateEs = fs.readFileSync(path.join(SRC_DIR, 'index-template.html'), 'utf-8');
-  const indexHreflangEs = `
+  const indexHreflangEs = INDEX_ENGLISH ? `
   <link rel="alternate" hreflang="es" href="https://soportecero.com/" />
   <link rel="alternate" hreflang="en" href="https://soportecero.com/en/" />
   <link rel="alternate" hreflang="x-default" href="https://soportecero.com/" />
-  `;
+  ` : '';
   const indexLangSelectorEs = `
   <div class="lang-selector">
     <span class="lang-active">ES</span>
@@ -1406,25 +1500,26 @@ function build() {
     <a href="/en/" class="lang-inactive">EN</a>
   </div>
   `;
-  const directoryIndexEs = generateDirectoryIndex(postsEs, 'es');
-  const totalPagesEs = Math.max(1, Math.ceil(postsEs.length / ITEMS_PER_PAGE));
+  const directoryIndexEs = generateDirectoryIndex(indexedPostsEs, 'es');
+  const totalPagesEs = Math.max(1, Math.ceil(indexedPostsEs.length / ITEMS_PER_PAGE));
 
-  const cardsHtmlEsPage1 = postsEs.slice(0, ITEMS_PER_PAGE).map(renderCardEs).join('\n');
+  const cardsHtmlEsPage1 = indexedPostsEs.slice(0, ITEMS_PER_PAGE).map(renderCardEs).join('\n');
   let indexHtmlEs = indexTemplateEs
     .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', cardsHtmlEsPage1)
     .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(1, totalPagesEs, 'es'))
+    .replace('<!-- HOME_AD_PLACEHOLDER -->', buildHomeAdHtml(false))
     .replace('{{hreflang}}', indexHreflangEs)
     .replace('{{lang_selector}}', indexLangSelectorEs);
   indexHtmlEs = indexHtmlEs.replace('<footer>', `${directoryIndexEs}\n    <footer>`);
   fs.writeFileSync(path.join(DIST_DIR, 'index.html'), indexHtmlEs, 'utf-8');
-  console.log(`[INDEX ES] Compilado: index.html (20/${postsEs.length} tarjetas visibles)`);
+  console.log(`[INDEX ES] Compilado: index.html (${Math.min(ITEMS_PER_PAGE, indexedPostsEs.length)}/${indexedPostsEs.length} tarjetas visibles)`);
 
   const paginaDirEs = path.join(DIST_DIR, 'pagina');
   if (fs.existsSync(paginaDirEs)) fs.rmSync(paginaDirEs, { recursive: true, force: true });
   if (totalPagesEs > 1) {
     fs.mkdirSync(paginaDirEs, { recursive: true });
     for (let page = 2; page <= totalPagesEs; page++) {
-      const slice = postsEs.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+      const slice = indexedPostsEs.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
       const pageCards = slice.map(renderCardEs).join('\n');
       const pageCanonical = `https://soportecero.com/pagina/${page}.html`;
       const pageBc = `\n  <script type="application/ld+json">\n  ${JSON.stringify({
@@ -1444,6 +1539,7 @@ function build() {
         .replace('src="js/main.js"', 'src="/js/main.js"')
         .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', pageCards)
         .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(page, totalPagesEs, 'es'))
+        .replace('<!-- HOME_AD_PLACEHOLDER -->', buildHomeAdHtml(false))
         .replace('{{hreflang}}', '')
         .replace('{{lang_selector}}', indexLangSelectorEs);
       fs.writeFileSync(path.join(paginaDirEs, `${page}.html`), pageHtml, 'utf-8');
@@ -1467,11 +1563,15 @@ function build() {
   let indexHtmlEn = indexTemplateEn
     .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', cardsHtmlEnPage1)
     .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(1, totalPagesEn, 'en'))
+    .replace('<!-- HOME_AD_PLACEHOLDER -->', buildHomeAdHtml(true))
     .replace('{{hreflang}}', indexHreflangEs)
     .replace('{{lang_selector}}', indexLangSelectorEn);
+  if (!INDEX_ENGLISH) {
+    indexHtmlEn = indexHtmlEn.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">');
+  }
   indexHtmlEn = indexHtmlEn.replace('<footer>', `${directoryIndexEn}\n    <footer>`);
   fs.writeFileSync(path.join(DIST_DIR, 'en', 'index.html'), indexHtmlEn, 'utf-8');
-  console.log(`[INDEX EN] Compilado: en/index.html (20/${postsEn.length} tarjetas visibles)`);
+  console.log(`[INDEX EN] Compilado: en/index.html (robots: ${INDEX_ENGLISH ? 'index' : 'noindex'})`);
 
   const pageDirEn = path.join(DIST_DIR, 'en', 'page');
   if (fs.existsSync(pageDirEn)) fs.rmSync(pageDirEn, { recursive: true, force: true });
@@ -1498,6 +1598,7 @@ function build() {
         .replace('src="../js/main.js"', 'src="/js/main.js"')
         .replace('<!-- ARTICLE_GRID_PLACEHOLDER -->', pageCards)
         .replace('<!-- PAGINATION_PLACEHOLDER -->', buildPaginationNav(page, totalPagesEn, 'en'))
+        .replace('<!-- HOME_AD_PLACEHOLDER -->', buildHomeAdHtml(true))
         .replace('{{hreflang}}', '')
         .replace('{{lang_selector}}', indexLangSelectorEn);
       fs.writeFileSync(path.join(pageDirEn, `${page}.html`), pageHtml, 'utf-8');
@@ -1520,7 +1621,7 @@ function build() {
       const isEn = lang === 'en';
       const meta = hub[lang];
       const otherMeta = hub[isEn ? 'es' : 'en'];
-      const allLangPosts = isEn ? postsEn : postsEs;
+      const allLangPosts = isEn ? postsEn : indexedPostsEs;
       const catMap = isEn ? CATEGORY_MAP_EN : CATEGORY_MAP_ES;
       const catPosts = allLangPosts.filter(p => (catMap[p.category] || CATEGORY_MAP_ES[p.category]) === hub.key);
 
@@ -1593,6 +1694,24 @@ function build() {
       const cssPath = isEn ? '../../css/style.css' : '../css/style.css';
       const jsPath = isEn ? '../../js/main.js' : '../js/main.js';
       const homePath = isEn ? '/en/' : '/';
+      const catRobots = (!isEn || INDEX_ENGLISH) ? 'index, follow' : 'noindex, follow';
+      const catHreflang = INDEX_ENGLISH ? `
+  <link rel="alternate" hreflang="${lang}" href="${meta.url}" />
+  <link rel="alternate" hreflang="${isEn ? 'es' : 'en'}" href="${otherMeta.url}" />
+  <link rel="alternate" hreflang="x-default" href="${hub.es.url}" />` : '';
+      const catAdHtml = ENABLE_ADSENSE ? `
+    <aside class="ad-slot-wrapper ad-slot-wrapper--home" style="margin-top: 2.5rem;" aria-label="${adLabel}">
+      <span class="ad-slot-label">${adLabel}</span>
+      <div class="ad-slot-inner">
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-6956525438386645"
+             data-ad-slot="6471521412"
+             data-ad-format="auto"
+             data-full-width-responsive="false"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>` : '';
 
       const categoryHtml = `<!DOCTYPE html>
 <html lang="${lang}">
@@ -1602,11 +1721,8 @@ function build() {
   <meta name="color-scheme" content="light dark">
   <title>${meta.title}</title>
   <meta name="description" content="${meta.description}">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="${meta.url}">
-  <link rel="alternate" hreflang="${lang}" href="${meta.url}" />
-  <link rel="alternate" hreflang="${isEn ? 'es' : 'en'}" href="${otherMeta.url}" />
-  <link rel="alternate" hreflang="x-default" href="${hub.es.url}" />
+  <meta name="robots" content="${catRobots}">
+  <link rel="canonical" href="${meta.url}">${catHreflang}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1646,7 +1762,6 @@ function build() {
       </a>
       <nav aria-label="${isEn ? 'Main navigation' : 'Navegación principal'}">
         <ul>
-          <li><a href="/tools/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg><span>${isEn ? 'Calculators' : 'Calculadoras'}</span></a></li>
           <li><a href="${CATEGORY_HUBS[0][lang].path}"${hub.key === 'sistemas' ? ' class="active"' : ''}>${CATEGORY_HUBS[0][lang].name}</a></li>
           <li><a href="${CATEGORY_HUBS[1][lang].path}"${hub.key === 'gaming' ? ' class="active"' : ''}>${CATEGORY_HUBS[1][lang].name}</a></li>
           <li><a href="${CATEGORY_HUBS[2][lang].path}"${hub.key === 'web' ? ' class="active"' : ''}>${CATEGORY_HUBS[2][lang].name}</a></li>
@@ -1684,8 +1799,6 @@ function build() {
       </div>
       <div class="quick-access-links">
         ${siblingLinks}
-        <span class="quick-access-sep" aria-hidden="true">/</span>
-        <a href="/tools/" class="quick-access-link">${isEn ? 'Interactive Calculators (/tools/)' : 'Calculadoras Interactivas (/tools/)'}</a>
       </div>
     </div>
 
@@ -1695,19 +1808,7 @@ function build() {
         ${cardsHtml}
       </div>
     </section>
-
-    <aside class="ad-slot-wrapper ad-slot-wrapper--home" style="margin-top: 2.5rem;" aria-label="${adLabel}">
-      <span class="ad-slot-label">${adLabel}</span>
-      <div class="ad-slot-inner">
-        <ins class="adsbygoogle"
-             style="display:block"
-             data-ad-client="ca-pub-6956525438386645"
-             data-ad-slot="6471521412"
-             data-ad-format="auto"
-             data-full-width-responsive="false"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
-    </aside>
+${catAdHtml}
   </main>
 
   <div class="footer-wrapper">
@@ -1721,7 +1822,6 @@ function build() {
         <li><a href="${isEn ? '/en/legal/privacidad.html' : '/legal/privacidad.html'}">${isEn ? 'Privacy Policy' : 'Privacidad'}</a></li>
         <li><a href="${isEn ? '/en/legal/terminos.html' : '/legal/terminos.html'}">${isEn ? 'Terms' : 'Términos'}</a></li>
         <li><a href="${isEn ? '/en/legal/cookies.html' : '/legal/cookies.html'}">${isEn ? 'Cookies' : 'Cookies'}</a></li>
-        <li><a href="/tools/">${isEn ? 'Tools' : 'Calculadoras'}</a></li>
       </ul>
       <p class="footer-disclaimer">
         ${isEn
@@ -1743,25 +1843,28 @@ function build() {
     }
   }
 
-  // 11. Generate Multilingual sitemap.xml
+  // 11. Generate clean sitemap.xml (strictly indexable URLs only)
   const buildDateStr = new Date().toISOString().slice(0, 10);
   const staticLastmod = buildDateStr;
   const toolsLastmod = buildDateStr;
-  const homeLastmodEs = (postsEs.length > 0 && postsEs[0].date) ? postsEs[0].date : staticLastmod;
+  const homeLastmodEs = (indexedPostsEs.length > 0 && indexedPostsEs[0].date) ? indexedPostsEs[0].date : staticLastmod;
   const homeLastmodEn = (postsEn.length > 0 && postsEn[0].date) ? postsEn[0].date : homeLastmodEs;
 
   let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://soportecero.com/</loc>
+    <loc>https://soportecero.com/</loc>${INDEX_ENGLISH ? `
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/" />` : ''}
     <lastmod>${homeLastmodEs}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-  </url>
+  </url>`;
+
+  if (INDEX_ENGLISH) {
+    sitemapXml += `
   <url>
     <loc>https://soportecero.com/en/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/" />
@@ -1771,18 +1874,21 @@ function build() {
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>`;
+  }
 
   for (const hub of CATEGORY_HUBS) {
     sitemapXml += `
   <url>
-    <loc>${hub.es.url}</loc>
+    <loc>${hub.es.url}</loc>${INDEX_ENGLISH ? `
     <xhtml:link rel="alternate" hreflang="es" href="${hub.es.url}" />
     <xhtml:link rel="alternate" hreflang="en" href="${hub.en.url}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${hub.es.url}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${hub.es.url}" />` : ''}
     <lastmod>${categoryLastmods[`${hub.key}_es`]}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
-  </url>
+  </url>`;
+    if (INDEX_ENGLISH) {
+      sitemapXml += `
   <url>
     <loc>${hub.en.url}</loc>
     <xhtml:link rel="alternate" hreflang="en" href="${hub.en.url}" />
@@ -1792,9 +1898,11 @@ function build() {
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>`;
+    }
   }
 
-  sitemapXml += `
+  if (INDEX_TOOLS) {
+    sitemapXml += `
   <url>
     <loc>https://soportecero.com/tools/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/" />
@@ -1803,74 +1911,85 @@ function build() {
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  <!-- 6 Prerendered Interactive Tools (Priority 1.0) -->
   <url>
     <loc>https://soportecero.com/tools/comisiones-pasarelas-pago.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/comisiones-pasarelas-pago.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/comisiones-pasarelas-pago.html" />
     <lastmod>${toolsLastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://soportecero.com/tools/tarifa-hora-freelance.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/tarifa-hora-freelance.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/tarifa-hora-freelance.html" />
     <lastmod>${toolsLastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://soportecero.com/tools/calculadora-roas-ecommerce.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/calculadora-roas-ecommerce.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/calculadora-roas-ecommerce.html" />
     <lastmod>${toolsLastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://soportecero.com/tools/margen-descuentos-ecommerce.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/margen-descuentos-ecommerce.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/margen-descuentos-ecommerce.html" />
     <lastmod>${toolsLastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html" />
     <lastmod>${toolsLastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://soportecero.com/tools/interes-compuesto-ahorro.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/tools/interes-compuesto-ahorro.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/tools/interes-compuesto-ahorro.html" />
     <lastmod>${toolsLastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-  </url>
+  </url>`;
+  }
+
+  sitemapXml += `
   <url>
-    <loc>https://soportecero.com/sobre-mi.html</loc>
+    <loc>https://soportecero.com/sobre-mi.html</loc>${INDEX_ENGLISH ? `
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/sobre-mi.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/about.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/sobre-mi.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/sobre-mi.html" />` : ''}
     <lastmod>${staticLastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://soportecero.com/contacto.html</loc>
+    <loc>https://soportecero.com/contacto.html</loc>${INDEX_ENGLISH ? `
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/contacto.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/contact.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/contacto.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/contacto.html" />` : ''}
     <lastmod>${staticLastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://soportecero.com/nosotros.html</loc>${INDEX_ENGLISH ? `
+    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/nosotros.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/nosotros.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/nosotros.html" />` : ''}
+    <lastmod>${staticLastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://soportecero.com/servicios.html</loc>${INDEX_ENGLISH ? `
+    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/servicios.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/servicios.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/servicios.html" />` : ''}
+    <lastmod>${staticLastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+`;
+
+  if (INDEX_ENGLISH) {
+    sitemapXml += `  <url>
     <loc>https://soportecero.com/en/about.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/about.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/sobre-mi.html" />
@@ -1889,15 +2008,6 @@ function build() {
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://soportecero.com/nosotros.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/nosotros.html" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/nosotros.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/nosotros.html" />
-    <lastmod>${staticLastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://soportecero.com/en/nosotros.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/nosotros.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/nosotros.html" />
@@ -1905,15 +2015,6 @@ function build() {
     <lastmod>${staticLastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://soportecero.com/servicios.html</loc>
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/servicios.html" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/servicios.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/servicios.html" />
-    <lastmod>${staticLastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://soportecero.com/en/servicios.html</loc>
@@ -1925,17 +2026,16 @@ function build() {
     <priority>0.7</priority>
   </url>
 `;
+  }
 
-  // Add Spanish posts to sitemap (with bidirectional hreflang)
-  for (let post of postsEs) {
+  // Add strictly indexable Spanish posts to sitemap
+  for (let post of indexedPostsEs) {
     const postDate = post.dateModified || post.date || staticLastmod;
     const hasEn = postsEn.some(p => p.filename === post.filename);
-    const hreflangLines = hasEn ? `
+    const hreflangLines = (INDEX_ENGLISH && hasEn) ? `
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/${post.filename}.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/${post.filename}.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/${post.filename}.html" />` : `
-    <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/${post.filename}.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/${post.filename}.html" />`;
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/${post.filename}.html" />` : '';
 
     sitemapXml += `  <url>
     <loc>https://soportecero.com/articulos/${post.filename}.html</loc>${hreflangLines}
@@ -1946,24 +2046,26 @@ function build() {
 `;
   }
 
-  // Add English posts to sitemap (with bidirectional hreflang)
-  for (let post of postsEn) {
-    const postDate = post.dateModified || post.date || staticLastmod;
-    const hasEs = postsEs.some(p => p.filename === post.filename);
-    const hreflangLines = hasEs ? `
+  // Add English posts to sitemap ONLY when INDEX_ENGLISH === true
+  if (INDEX_ENGLISH) {
+    for (let post of postsEn) {
+      const postDate = post.dateModified || post.date || staticLastmod;
+      const hasEs = postsEs.some(p => p.filename === post.filename);
+      const hreflangLines = hasEs ? `
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/${post.filename}.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://soportecero.com/articulos/${post.filename}.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/articulos/${post.filename}.html" />` : `
     <xhtml:link rel="alternate" hreflang="en" href="https://soportecero.com/en/articulos/${post.filename}.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://soportecero.com/en/articulos/${post.filename}.html" />`;
 
-    sitemapXml += `  <url>
+      sitemapXml += `  <url>
     <loc>https://soportecero.com/en/articulos/${post.filename}.html</loc>${hreflangLines}
     <lastmod>${postDate}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 `;
+    }
   }
 
   sitemapXml += `</urlset>`;
@@ -1972,24 +2074,16 @@ function build() {
   console.log('[SITEMAP] Compilado: sitemap.xml');
 
   // 12. Generate llms-full.txt for comprehensive LLM & agent context
-  let llmsFullContent = `# SoporteCero - Directorio Extendido de Soluciones Técnicas y Herramientas\n\n`;
-  llmsFullContent += `> Base de conocimiento completa con tutoriales, soluciones paso a paso, comandos listos para copiar y suite de calculadoras financieras interactivas.\n\n`;
-  llmsFullContent += `## Calculadoras Interactivas y Simuladores (/tools/)\n\n`;
-  llmsFullContent += `- [Finanzas Pro Hub — Suite de Calculadoras](https://soportecero.com/tools/): Portal central de herramientas financieras y cotizadores interactivos para desarrolladores, freelancers y e-commerce.\n`;
-  llmsFullContent += `- [Calculadora de Comisiones PayPal, Stripe, Wise y Binance](https://soportecero.com/tools/comisiones-pasarelas-pago.html): Cálculo directo e inverso de retenciones y spread cambiario en pasarelas de pago internacionales.\n`;
-  llmsFullContent += `- [Calculadora de Tarifa por Hora Freelance y Cotizador PDF](https://soportecero.com/tools/tarifa-hora-freelance.html): Cálculo de tarifa horaria mínima rentable y generación de propuestas formales en PDF en 1 clic.\n`;
-  llmsFullContent += `- [Calculadora de ROAS de Punto de Equilibrio y Max CPA](https://soportecero.com/tools/calculadora-roas-ecommerce.html): Simulador de rentabilidad publicitaria para Meta Ads, Google Ads y TikTok Ads descontando COGS y logística.\n`;
-  llmsFullContent += `- [Calculadora de Margen vs. Markup y Descuentos E-commerce](https://soportecero.com/tools/margen-descuentos-ecommerce.html): Conversor de margen bruto sobre ventas vs. recargo sobre costo e impacto de promociones.\n`;
-  llmsFullContent += `- [Simulador de Amortización de Hipotecas y Abonos a Capital](https://soportecero.com/tools/amortizacion-hipotecas-prestamos.html): Proyección bajo sistema francés con ahorro de intereses y reducción de plazo por prepagos.\n`;
-  llmsFullContent += `- [Calculadora de Interés Compuesto, Inflación y Regla 4% FIRE](https://soportecero.com/tools/interes-compuesto-ahorro.html): Proyección patrimonial a largo plazo deflactada por inflación real y meta de retiro FIRE.\n\n`;
-  llmsFullContent += `## Artículos y Guías en Español\n\n`;
-  for (let post of postsEs) {
+  let llmsFullContent = `# SoporteCero - Directorio de Guías Técnicas Principales\n\n`;
+  llmsFullContent += `> Base de conocimiento técnico en español con soluciones paso a paso, análisis de causa raíz y comandos listos para producción.\n\n`;
+  llmsFullContent += `## Guías Técnicas Principales en Español\n\n`;
+  for (let post of indexedPostsEs) {
     llmsFullContent += `### [${post.title}](https://soportecero.com/articulos/${post.filename}.html)\n`;
     llmsFullContent += `- Categoría: ${post.category}\n`;
     if (post.description) llmsFullContent += `- Resumen: ${post.description}\n`;
     llmsFullContent += `- URL: https://soportecero.com/articulos/${post.filename}.html\n\n`;
   }
-  if (postsEn.length > 0) {
+  if (INDEX_ENGLISH && postsEn.length > 0) {
     llmsFullContent += `## English Technical Articles\n\n`;
     for (let post of postsEn) {
       llmsFullContent += `### [${post.title}](https://soportecero.com/en/articulos/${post.filename}.html)\n`;

@@ -21,7 +21,7 @@ El error de permisos insuficientes (`EACCES: permission denied`) al intentar ins
 | **Directorio node_modules perteneciendo al usuario root debido a uso previo de sudo** | Restablecer la propiedad del directorio: `sudo chown -R $USER:$USER node_modules` |
 | **Caché de NPM con permisos restrictivos** | Limpiar y reparar la caché global: `npm cache clean --force` |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Configurar una ruta de instalación local para NPM
 No debes usar `sudo` para instalar paquetes globales, ya que esto puede permitir la ejecución de scripts maliciosos con privilegios de root. En su lugar, configura un directorio local en tu carpeta personal:
@@ -70,7 +70,14 @@ Reconfigurar `prefix` en `~/.npm-global` resuelve el problema en instalaciones d
 ### ¿Por qué falla también `npx` con errores de permisos?
 Porque `npx` descarga paquetes temporales dentro de `~/.npm/_npx`. Si esa carpeta se creó con `sudo`, cualquier invocación posterior de `npx` fallará hasta ejecutar `sudo chown -R $USER:$USER ~/.npm`.
 
-## 🛡️ Consejo de Prevención
+## Consejo de Prevención
 
 Prácticas de seguridad recomendadas:
 - Evita forzar la instalación de dependencias de desarrollo utilizando el comando `sudo npm install`. Al usar la cuenta de superusuario en repositorios de Node.js, otorgas permisos de control total a cualquier script post-instalación de paquetes externos de terceros, lo que expone tus archivos de configuración y credenciales a vulnerabilidades de robo de información o inyección de malware en tus entornos de trabajo.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo solucionar errores de compilación nativa con node-gyp al instalar paquetes NPM](/articulos/error-npm-install-failed-node-gyp.html)
+- Guía relacionada: [Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js](/articulos/error-javascript-heap-out-of-memory-nodejs-build.html)
+- Guía relacionada: [Solución Error Git fatal detected dubious ownership in repository (safe.directory)](/articulos/error-git-detected-dubious-ownership-safe-directory.html)
+- Documentación oficial: [Guía oficial de npm: resolving EACCES permissions](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally)

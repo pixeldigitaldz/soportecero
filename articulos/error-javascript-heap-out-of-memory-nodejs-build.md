@@ -155,3 +155,11 @@ Porque en desarrollo los servidores modernos (Vite, Turbopack, Next.js dev) comp
 * Evita re-exportaciones masivas (*barrel files*) en librerías grandes de UI o iconos; importa directamente el módulo específico cuando sea posible.
 * Configura una partición o archivo `swap` de al menos 2 GB en VPS de compilación pequeños para evitar caídas abruptas durante despliegues.
 * Ejecuta `node --heapsnapshot-signal=SIGUSR2` en servicios Node.js de larga duración si el error ocurre en tiempo de ejecución y no durante el build, para detectar fugas de memoria reales.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Optimización de Core Web Vitals (INP, LCP y CLS) en Aplicaciones React y Vite: Code Splitting Manual, Compresión y Pre-renderizado Estático](/articulos/auditoria-rendimiento-react-vite-core-web-vitals-code-splitting.html)
+- Guía relacionada: [Cómo solucionar errores de compilación nativa con node-gyp al instalar paquetes NPM](/articulos/error-npm-install-failed-node-gyp.html)
+- Guía relacionada: [Solución Error ENOSPC System limit for number of file watchers reached en Linux](/articulos/error-enospc-system-limit-file-watchers-reached-linux-inotify.html)
+- Documentación oficial: [Opciones CLI de Node.js (--max-old-space-size)](https://nodejs.org/api/cli.html)
+- Documentación oficial: [Guía oficial de Build en Vite](https://vite.dev/guide/build.html)

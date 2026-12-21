@@ -310,8 +310,16 @@ docker network inspect homelab-secure_backend_internal --format '{{json .Contain
 
 Si gestionas infraestructuras para clientes o presupuestas servicios de securización y hardening de servidores, recuerda estimar con precisión el tiempo de diseño de arquitectura y mitigación de riesgos calculando tus honorarios profesionales en nuestra [Calculadora de Tarifa Hora Freelance](/tools/tarifa-hora-freelance.html).
 
-## 🛡️ Consejos de Prevención
+## Consejos de Prevención
 
 - **Nunca uses `0.0.0.0` para bases de datos:** Si requieres administrar una base de datos remotamente desde tu ordenador local, no abras el puerto al exterior; conéctate mediante un túnel SSH seguro (`ssh -L 5432:localhost:5432 usuario@servidor`).
 - **Implementa secretos de Docker (*Docker Secrets*):** Evita declarar contraseñas en texto plano dentro de la directiva `environment:`. Utiliza archivos protegidos con permisos `600` referenciados mediante `secrets:`.
 - **Audita periódicamente las cadenas de iptables:** Tras cualquier actualización de UFW o reinicio del servicio de Docker, ejecuta `sudo iptables -L DOCKER-USER -n -v` para confirmar que tus políticas de filtrado perimetral continúen vigentes.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error Docker network has active endpoints al Eliminar Redes o Usar Compose](/articulos/error-docker-network-has-active-endpoints.html)
+- Guía relacionada: [Cómo diagnosticar y reparar el error 502 Bad Gateway en Nginx reverse proxy](/articulos/error-bad-gateway-502-nginx-upstream.html)
+- Guía relacionada: [Solución al error de conexión rechazada entre Prowlarr y qBittorrent en Docker](/articulos/error-conexion-prowlarr-qbittorrent-docker.html)
+- Documentación oficial: [Documentación oficial de Docker Networking](https://docs.docker.com/engine/network/)
+- Documentación oficial: [Módulo HTTP Upstream de Nginx](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)

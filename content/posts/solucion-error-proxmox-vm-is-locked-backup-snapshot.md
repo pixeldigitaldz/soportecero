@@ -78,3 +78,11 @@ Sí, `qm unlock` solo retira la bandera de bloqueo administrativo a nivel de met
 
 ### ¿Por qué Proxmox no incluye un botón de desbloqueo en la interfaz gráfica?
 Por seguridad. El bloqueo previene que los administradores inicien o reinicien máquinas mientras el motor de instantáneas modifica los bloques de disco. La exigencia de usar la línea de comandos garantiza que el operador humano haya verificado el estado real de los procesos del sistema.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo crear un script de respaldos automatizados comprimidos en Linux con Tar y Cron](/articulos/automatizar-respaldos-tar-cron.html)
+- Guía relacionada: [Error: Failed to mount cgroup cgroup2 o systemd en Docker y Linux](/articulos/error-failed-to-mount-cgroup-systemd-docker.html)
+- Guía relacionada: [Error Out of Memory OOM Killer en Linux y Systemd Cómo Diagnosticar y Evitar Caídas](/articulos/error-systemd-oom-killer-memory-leak-linux.html)
+- Documentación oficial: [Manual oficial de qm en Proxmox VE](https://pve.proxmox.com/pve-docs/qm.1.html)
+- Documentación oficial: [Guía oficial Backup and Restore de Proxmox VE](https://pve.proxmox.com/wiki/Backup_and_Restore)

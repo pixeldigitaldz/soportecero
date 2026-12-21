@@ -342,9 +342,9 @@
         </li>
       
         <li class="toc-item">
-          <a href="#implementacion-tecnica-paso-a-paso" class="toc-link">
+          <a href="#como-solucionar-el-error-paso-a-paso" class="toc-link">
             <span class="toc-number">02</span>
-            <span class="toc-text">Implementación Técnica Paso a Paso</span>
+            <span class="toc-text">Cómo solucionar el error paso a paso</span>
           </a>
         <ul class="toc-sublist">
 
@@ -407,18 +407,19 @@
         </ul>
         </li>
       
+        <li class="toc-item">
+          <a href="#referencias-oficiales-y-guias-relacionadas" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Referencias Oficiales y Guías Relacionadas</span>
+          </a>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-<h2 id="implementacion-tecnica-paso-a-paso">
-          <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-          Implementación Técnica Paso a Paso
-        </h2>
-
+<h2 id="como-solucionar-el-error-paso-a-paso">Cómo solucionar el error paso a paso</h2>
 <h3 id="paso-1-diagnosticar-si-tu-trafico-esta-pasando-por-repetidores-derp">Paso 1: Diagnosticar si tu tráfico está pasando por repetidores DERP</h3>
 <p>Antes de modificar reglas de red, verifica el canal de comunicación exacto entre tu máquina y el nodo destino. Ejecuta:</p>
 
@@ -530,82 +531,17 @@ tailscale ping <span class="tok-num">100</span>.x.y.z
     
 <h3 id="paso-3-configurar-port-forwarding-o-upnp-en-tu-router-local">Paso 3: Configurar Port Forwarding o UPnP en tu router local</h3>
 <p>Si el servidor o máquina se encuentra detrás de una conexión doméstica o de oficina con NAT estricto (doble NAT o routers comerciales), el protocolo de NAT traversal de Tailscale (basado en STUN) puede verse bloqueado:</p>
-<ol class="steps-list">
-
-        <li class="step-item" id="paso-1">
-          <div class="step-number">1</div>
-          <div class="step-body">
-            <h4 id="paso-1-heading">Paso 1</h4>
-            Accede al panel de administración de tu router (habitualmente <code>192.168.1.1</code> o <code>192.168.0.1</code>).
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-2">
-          <div class="step-number">2</div>
-          <div class="step-body">
-            <h4 id="paso-2-heading">Paso 2</h4>
-            Ve a la sección <strong>Advanced / Forwarding / Virtual Servers</strong>.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-3">
-          <div class="step-number">3</div>
-          <div class="step-body">
-            <h4 id="paso-3-heading">Paso 3</h4>
-            Añade una regla de reenvío de puertos:<ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="protocolo">
-          <div class="step-number">4</div>
-          <div class="step-body">
-            <h4 id="protocolo-heading">Protocolo:</h4>
-             UDP
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="puerto-externo">
-          <div class="step-number">5</div>
-          <div class="step-body">
-            <h4 id="puerto-externo-heading">Puerto externo:</h4>
-             <code>41641</code>
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="puerto-interno">
-          <div class="step-number">6</div>
-          <div class="step-body">
-            <h4 id="puerto-interno-heading">Puerto interno:</h4>
-             <code>41641</code>
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="ip-interna">
-          <div class="step-number">7</div>
-          <div class="step-body">
-            <h4 id="ip-interna-heading">IP interna:</h4>
-             La dirección IP local privada de tu máquina (ej. <code>192.168.1.50</code>).</li>
+<ol>
+<li>Accede al panel de administración de tu router (habitualmente <code>192.168.1.1</code> o <code>192.168.0.1</code>).</li>
+<li>Ve a la sección <strong>Advanced / Forwarding / Virtual Servers</strong>.</li>
+<li>Añade una regla de reenvío de puertos:<ul>
+<li><strong>Protocolo:</strong> UDP</li>
+<li><strong>Puerto externo:</strong> <code>41641</code></li>
+<li><strong>Puerto interno:</strong> <code>41641</code></li>
+<li><strong>IP interna:</strong> La dirección IP local privada de tu máquina (ej. <code>192.168.1.50</code>).</li>
 </ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-8">
-          <div class="step-number">8</div>
-          <div class="step-body">
-            <h4 id="paso-8-heading">Paso 8</h4>
-            Si tu router cuenta con soporte para <strong>UPnP</strong> o <strong>NAT-PMP</strong>, asegúrate de que esté habilitado para que el demonio <code>tailscaled</code> pueda mapear puertos dinámicamente.
-          </div>
-        </li>
-        
+</li>
+<li>Si tu router cuenta con soporte para <strong>UPnP</strong> o <strong>NAT-PMP</strong>, asegúrate de que esté habilitado para que el demonio <code>tailscaled</code> pueda mapear puertos dinámicamente.</li>
 </ol>
 <h3 id="paso-4-reiniciar-el-demonio-de-tailscale-y-verificar-la-conexion-directa">Paso 4: Reiniciar el demonio de Tailscale y verificar la conexión directa</h3>
 <p>Una vez abiertos los puertos de red, reinicia el servicio de Tailscale para forzar un nuevo intento de negociación STUN:</p>
@@ -666,6 +602,13 @@ tailscale ping <span class="tok-num">100</span>.x.y.z
 <p>No. Los servidores DERP son relays ciegos que solo reenvían paquetes cifrados de WireGuard. Tailscale y los servidores de retransmisión no poseen las claves privadas de tus nodos, por lo que nunca pueden descifrar ni inspeccionar el contenido del tráfico.</p>
 <h3 id="por-que-mi-conexion-pasa-a-derp-si-ambos-nodos-estan-en-la-misma-red-local">¿Por qué mi conexión pasa a DERP si ambos nodos están en la misma red local?</h3>
 <p>Esto ocurre habitualmente cuando el router tiene activado el aislamiento de clientes (<em>Client Isolation</em>) o AP Isolation en redes Wi-Fi, impidiendo que dos dispositivos se comuniquen entre sí directamente a través de sus direcciones IP privadas.</p>
+<h2 id="referencias-oficiales-y-guias-relacionadas">Referencias Oficiales y Guías Relacionadas</h2>
+<ul>
+<li>Guía relacionada: <a href="/articulos/error-ssh-broken-pipe-client-loop-send-disconnect.html">Solución Error SSH client_loop: send disconnect: Broken pipe en Linux</a></li>
+<li>Guía relacionada: <a href="/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html">Error 522 Cloudflare Connection Timed Out en Nginx y UFW</a></li>
+<li>Guía relacionada: <a href="/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html">Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro</a></li>
+<li>Documentación oficial: <a href="https://tailscale.com/kb/1181/firewalls">Guía oficial de Firewalls en Tailscale</a></li>
+</ul>
 
 
           <!-- Prevention Callout Card -->

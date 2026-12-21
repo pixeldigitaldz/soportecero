@@ -86,3 +86,11 @@ El código 100 en Debian/Ubuntu suele deberse a repositorios no sincronizados (f
 
 ### ¿Qué diferencia hay entre usar docker build y docker buildx build?
 Buildx es el generador moderno que utiliza el motor BuildKit. Soporta compilación paralela, caché avanzada y compilación multi-arquitectura, pero requiere el flag `--progress=plain` para mostrar trazas de error completas en terminales estándar.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error Docker: failed to create shim task: OCI runtime create failed](/articulos/error-docker-failed-to-create-shim-task-oci-runtime-create-failed.html)
+- Guía relacionada: [Cómo solucionar errores de compilación nativa con node-gyp al instalar paquetes NPM](/articulos/error-npm-install-failed-node-gyp.html)
+- Guía relacionada: [Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js](/articulos/error-javascript-heap-out-of-memory-nodejs-build.html)
+- Documentación oficial: [Referencia oficial de Dockerfile (Docker Docs)](https://docs.docker.com/reference/dockerfile/)
+- Documentación oficial: [Documentación oficial de Docker Engine run](https://docs.docker.com/engine/reference/run/)

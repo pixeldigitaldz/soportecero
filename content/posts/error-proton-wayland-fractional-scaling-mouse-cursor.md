@@ -24,7 +24,7 @@ Al ejecutar juegos de Windows en Linux utilizando Steam Proton bajo un servidor 
 | **La ventana del juego se ve borrosa a resolución nativa cuando el escalado de pantalla no es 100%**: El compositor fuerza a Xwayland a renderizar a menor resolución y escalar el mapa de píxeles | Configurar `WAYLAND_DISPLAY` y utilizar el nuevo driver nativo Wayland en Wine (Wine 9.0+ / Proton Experimental) |
 | **El puntero del ratón se escapa de la pantalla del juego en configuraciones multimonitor**: Falta la implementación del protocolo `relative-pointer` o `pointer-constraints` en Xwayland | Activar `PROTON_ENABLE_WAYLAND=1` o ajustar el bloqueo de cursor en Wine Explorer |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Configurar el comportamiento de escalado de Xwayland en el escritorio
 En entornos como KDE Plasma o GNOME, asegúrate de que las aplicaciones X11/Xwayland sean escaladas por la propia aplicación y no por el compositor:
@@ -71,8 +71,42 @@ Alternativamente, puedes inyectarlo vía script en el prefijo:
 WINEPREFIX=~/.steam/steam/steamapps/compatdata/<APPID>/pfx reg add "HKCU\\Software\\Wine\\DirectInput" /v "MouseWarpOverride" /d "force" /f
 ```
 
-## 🛡️ Consejos de Prevención
+## Verificación del Escalado Activo y Resolución de Casos Borde
+
+Tras configurar el escalado de Xwayland o activar `PROTON_ENABLE_WAYLAND=1`, comprueba en el registro de Proton qué backend de pantalla está utilizando realmente el juego y si existen errores de protocolo:
+
+```bash
+# Confirmar el estado de escalado X11/Wayland en KDE Plasma o Hyprland
+wayland-info 2>/dev/null | grep -iE 'pointer_constraints|relative_pointer|fractional_scale'
+hyprctl monitors 2>/dev/null | grep -E 'Monitor|scale|resolution' || true
+```
+
+Si al activar `PROTON_ENABLE_WAYLAND=1` un juego antiguo no abre, se queda sin audio o pierde la integración con el overlay de Steam, retira la variable solo para ese título y opta por **Gamescope** con resolución nativa explícita:
+
+```bash
+gamescope -W 2560 -H 1440 -r 144 -f --force-grab-cursor -- %command%
+```
+
+El flag `--force-grab-cursor` obliga a Gamescope a confinar el ratón dentro del viewport del juego, solucionando el escape de puntero en configuraciones multimonitor sin depender del escalado fraccional del escritorio.
+
+## Preguntas Frecuentes
+
+### ¿Por qué el cursor queda desplazado solo en pantalla completa sin bordes (*Borderless Windowed*)?
+Porque en modo *Borderless* el juego suele heredar las coordenadas lógicas escaladas por Xwayland en lugar de las coordenadas físicas del monitor. Cambiar el juego a pantalla completa exclusiva, ajustar el escalado X11 a *Aplicado por las propias aplicaciones* o ejecutar bajo `gamescope` alinea ambas mallas de coordenadas.
+
+### ¿`PROTON_ENABLE_WAYLAND=1` funciona en cualquier versión de Proton?
+No. Requiere Proton Experimental reciente, Proton 10+ o GE-Proton 9/10+, donde el controlador `winewayland.drv` incluye mejoras de foco y captura relativa de ratón.
+
+## Consejos de Prevención
 
 - **Usa resoluciones nativas dentro del juego**: Cuando uses escalado fraccional en el escritorio (ej. 150%), selecciona la resolución física nativa del monitor (ej. 3840x2160) dentro de las opciones gráficas del juego y ajusta el tamaño de la UI con tecnologías de reescalado como FSR o DLSS.
 - **Utiliza Proton-GE reciente**: Mantén tus versiones de Proton-GE actualizadas mediante herramientas como `ProtonUp-Qt` para obtener los últimos parches para los protocolos `relative-pointer-v1` y `pointer-constraints-v1` de Wayland.
 - **Desactiva capas de Overlays incompatibles**: Desactiva overlays de terceros que usen ganchos X11 obsoletos, ya que pueden interferir con las coordenadas del cursor proyectadas en Xwayland.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)](/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html)
+- Guía relacionada: [Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan](/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html)
+- Guía relacionada: [Cómo solucionar la pantalla negra en OBS Studio bajo Wayland y PipeWire](/articulos/error-wayland-obs-studio-screen-black-pipewire.html)
+- Documentación oficial: [Repositorio oficial de ValveSoftware/Proton](https://github.com/ValveSoftware/Proton)
+- Documentación oficial: [Arch Wiki: Wayland](https://wiki.archlinux.org/title/Wayland)

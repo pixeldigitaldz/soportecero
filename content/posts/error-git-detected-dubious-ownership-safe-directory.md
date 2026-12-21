@@ -122,3 +122,10 @@ Git compara la ruta literal normalizada sin barra final (`trailing slash`). Si a
 * Nunca ejecutes `git clone`, `git pull` ni `git init` usando `sudo`; mantén todos tus repositorios bajo tu usuario estándar en `$HOME`.
 * En sistemas con dual-boot o discos de datos NTFS montados en `/etc/fstab` en Linux, añade las opciones `uid=1000,gid=1000` en la entrada del montaje para que todos los archivos pertenezcan de forma nativa a tu usuario.
 * En Docker Compose, configura `user: "${UID}:${GID}"` en tus servicios de desarrollo para evitar que archivos creados dentro del contenedor queden con dueño `root`.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución a errores de permisos insuficientes al instalar paquetes globales con NPM](/articulos/error-node-modules-insufficient-permissions.html)
+- Guía relacionada: [Error ''failed to solve: process did not complete successfully'' en Docker Build](/articulos/error-docker-failed-to-solve-process-did-not-complete-successfully.html)
+- Guía relacionada: [Solución Error SSH client_loop: send disconnect: Broken pipe en Linux](/articulos/error-ssh-broken-pipe-client-loop-send-disconnect.html)
+- Documentación oficial: [Documentación oficial de git-config (safe.directory)](https://git-scm.com/docs/git-config)

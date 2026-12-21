@@ -342,9 +342,9 @@
         </li>
       
         <li class="toc-item">
-          <a href="#implementacion-tecnica-paso-a-paso" class="toc-link">
+          <a href="#como-solucionar-el-error-paso-a-paso" class="toc-link">
             <span class="toc-number">02</span>
-            <span class="toc-text">Implementación Técnica Paso a Paso</span>
+            <span class="toc-text">Cómo solucionar el error paso a paso</span>
           </a>
         <ul class="toc-sublist">
 
@@ -407,18 +407,19 @@
         </ul>
         </li>
       
+        <li class="toc-item">
+          <a href="#referencias-oficiales-y-guias-relacionadas" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Referencias Oficiales y Guías Relacionadas</span>
+          </a>
+        </li>
+      
         </ul>
       </div>
     </nav>
     
     
-<h2 id="implementacion-tecnica-paso-a-paso">
-          <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-          Implementación Técnica Paso a Paso
-        </h2>
-
+<h2 id="como-solucionar-el-error-paso-a-paso">Cómo solucionar el error paso a paso</h2>
 <h3 id="paso-1-confirmar-el-error-exacto-en-los-registros-del-kernel">Paso 1: Confirmar el error exacto en los registros del Kernel</h3>
 <p>Para comprobar si el bloqueo de tu sistema corresponde a un fallo del programador de AMDGPU, abre una terminal inmediatamente después del crasheo y filtra los mensajes del kernel:</p>
 
@@ -473,13 +474,8 @@
 <p>Has confirmado que el hardware gráfico sufrió un GPU Hang y el kernel no pudo reiniciar el chip sin interrumpir la sesión gráfica.</p>
 <h3 id="paso-2-ajustar-parametros-del-kernel-para-estabilizar-amdgpu">Paso 2: Ajustar parámetros del Kernel para estabilizar AMDGPU</h3>
 <p>En distribuciones como Arch Linux, Fedora, Ubuntu o Bazzite, los estados de suspensión dinámica agresiva (<em>clock gating</em>) pueden desestabilizar la tarjeta gráfica durante cambios bruscos de carga:</p>
-<ol class="steps-list">
-
-        <li class="step-item" id="paso-1">
-          <div class="step-number">1</div>
-          <div class="step-body">
-            <h4 id="paso-1-heading">Paso 1</h4>
-            <p>Abre el archivo de configuración del gestor de arranque con privilegios de administrador:</p>
+<ol>
+<li><p>Abre el archivo de configuración del gestor de arranque con privilegios de administrador:</p>
 
     <div class="code-container">
       <div class="code-header">
@@ -503,16 +499,8 @@
 </code></pre>
     </div>
     
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-2">
-          <div class="step-number">2</div>
-          <div class="step-body">
-            <h4 id="paso-2-heading">Paso 2</h4>
-            <p>Localiza la directiva <code>GRUB_CMDLINE_LINUX_DEFAULT</code> y añade al final de las comillas los siguientes parámetros:</p>
+</li>
+<li><p>Localiza la directiva <code>GRUB_CMDLINE_LINUX_DEFAULT</code> y añade al final de las comillas los siguientes parámetros:</p>
 
     <div class="code-container">
       <div class="code-header">
@@ -537,36 +525,11 @@
     </div>
     
 <ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-3">
-          <div class="step-number">3</div>
-          <div class="step-body">
-            <h4 id="paso-3-heading">Paso 3</h4>
-            <code>amdgpu.dpm=1</code>: Fuerza una gestión de energía dinámica controlada.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-4">
-          <div class="step-number">4</div>
-          <div class="step-body">
-            <h4 id="paso-4-heading">Paso 4</h4>
-            <code>amdgpu.runpm=0</code>: Desactiva la administración de energía en tiempo de ejecución (Run-time Power Management) que causa desincronización de voltaje en tarjetas dedicadas de escritorio.</li>
+<li><code>amdgpu.dpm=1</code>: Fuerza una gestión de energía dinámica controlada.</li>
+<li><code>amdgpu.runpm=0</code>: Desactiva la administración de energía en tiempo de ejecución (Run-time Power Management) que causa desincronización de voltaje en tarjetas dedicadas de escritorio.</li>
 </ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-5">
-          <div class="step-number">5</div>
-          <div class="step-body">
-            <h4 id="paso-5-heading">Paso 5</h4>
-            <p>Actualiza el gestor de arranque según tu distribución:</p>
+</li>
+<li><p>Actualiza el gestor de arranque según tu distribución:</p>
 
     <div class="code-container">
       <div class="code-header">
@@ -597,10 +560,7 @@
 </code></pre>
     </div>
     
-
-          </div>
-        </li>
-        
+</li>
 </ol>
 <h3 id="paso-3-configurar-variables-de-entorno-para-steam-y-vulkan-mesa-radv">Paso 3: Configurar variables de entorno para Steam y Vulkan (Mesa RADV)</h3>
 <p>El compilador de shaders por defecto de Mesa (ACO) es extremadamente rápido, pero en ciertos juegos exigentes bajo DirectX 12 (VKD3D-Proton) puede generar primitivas gráficas complejas que disparan el tiempo de espera del shader engine.</p>
@@ -684,6 +644,14 @@
 <p>En la inmensa mayoría de casos (más del 95%), este problema es estrictamente de software: desincronización de controladores, límites de tiempo de espera del scheduler de Linux o parámetros de ahorro energético del PCIe.</p>
 <h3 id="ocurre-este-problema-tanto-en-wayland-como-en-x11">¿Ocurre este problema tanto en Wayland como en X11?</h3>
 <p>Sí, aunque en entornos Wayland recientes el uso de <em>Explicit Sync</em> (sincronización explícita introducida en Linux 6.8+ y Wayland Protocols 1.34) ha reducido drásticamente los cuelgues causados por sincronización implícita en controladores Mesa.</p>
+<h2 id="referencias-oficiales-y-guias-relacionadas">Referencias Oficiales y Guías Relacionadas</h2>
+<ul>
+<li>Guía relacionada: <a href="/articulos/error-game-crash-vk-error-device-lost-vulkan.html">Cómo solucionar el crasheo VK_ERROR_DEVICE_LOST en juegos Vulkan y Proton</a></li>
+<li>Guía relacionada: <a href="/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html">Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan</a></li>
+<li>Guía relacionada: <a href="/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html">Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)</a></li>
+<li>Documentación oficial: <a href="https://www.kernel.org/doc/html/latest/gpu/amdgpu/index.html">Documentación oficial del driver AMDGPU (Kernel Linux)</a></li>
+<li>Documentación oficial: <a href="https://github.com/HansKristian-Work/vkd3d-proton">Repositorio oficial de VKD3D-Proton</a></li>
+</ul>
 
 
           <!-- Prevention Callout Card -->

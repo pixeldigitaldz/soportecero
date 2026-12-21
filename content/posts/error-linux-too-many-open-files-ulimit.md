@@ -162,3 +162,11 @@ No es recomendable. Un límite suave global alto puede provocar errores o corrup
 * Verifica siempre `/proc/<PID>/limits` después de reiniciar un servicio en lugar de fiarte de `ulimit -n` en tu terminal.
 * En proxies inversos Nginx, mantén `worker_rlimit_nofile` por encima de `worker_connections * 2`, ya que cada petición proxificada abre al menos dos *sockets*.
 * Si un proceso vuelve a llenar `65536` descriptores con tráfico bajo, depura fugas de cierre de *sockets* o archivos antes de seguir ampliando el límite.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error ENOSPC System limit for number of file watchers reached en Linux](/articulos/error-enospc-system-limit-file-watchers-reached-linux-inotify.html)
+- Guía relacionada: [Error Out of Memory OOM Killer en Linux y Systemd Cómo Diagnosticar y Evitar Caídas](/articulos/error-systemd-oom-killer-memory-leak-linux.html)
+- Guía relacionada: [Cómo diagnosticar y reparar el error 502 Bad Gateway en Nginx reverse proxy](/articulos/error-bad-gateway-502-nginx-upstream.html)
+- Documentación oficial: [Manual man7 de setrlimit(2) / RLIMIT_NOFILE](https://man7.org/linux/man-pages/man2/setrlimit.2.html)
+- Documentación oficial: [Guía sysctl /fs del Kernel Linux](https://docs.kernel.org/admin-guide/sysctl/fs.html)

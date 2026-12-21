@@ -552,6 +552,13 @@
         </ul>
         </li>
       
+        <li class="toc-item">
+          <a href="#referencias-oficiales-y-guias-relacionadas" class="toc-link">
+            <span class="toc-number">06</span>
+            <span class="toc-text">Referencias Oficiales y Guías Relacionadas</span>
+          </a>
+        </li>
+      
         </ul>
       </div>
     </nav>
@@ -593,13 +600,7 @@
     </div>
     
 <hr>
-<h2 id="implementacion-tecnica-paso-a-paso">
-          <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-          Implementación Técnica Paso a Paso
-        </h2>
-
+<h2 id="implementacion-tecnica-paso-a-paso">Implementación Técnica Paso a Paso</h2>
 <h3 id="paso-1-configurar-una-red-bridge-compartida-en-docker-compose">Paso 1: Configurar una Red Bridge Compartida en Docker Compose</h3>
 <p>Si Prowlarr y qBittorrent están definidos en el mismo archivo <code>docker-compose.yml</code>, define una red personalizada:</p>
 
@@ -717,61 +718,15 @@
     </div>
     
 <h3 id="paso-2-desactivar-csrf-y-host-header-validation-en-qbittorrent">Paso 2: Desactivar CSRF y Host Header Validation en qBittorrent</h3>
-<ol class="steps-list">
-
-        <li class="step-item" id="paso-1">
-          <div class="step-number">1</div>
-          <div class="step-body">
-            <h4 id="paso-1-heading">Paso 1</h4>
-            Abre la interfaz web de qBittorrent (<code>http://IP_SERVIDOR:8080</code>).
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-2">
-          <div class="step-number">2</div>
-          <div class="step-body">
-            <h4 id="paso-2-heading">Paso 2</h4>
-            Ve a <strong>Opciones</strong> (icono de engranaje o <code>Alt+O</code>) &gt; pestaña <strong>Web UI</strong>.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-3">
-          <div class="step-number">3</div>
-          <div class="step-body">
-            <h4 id="paso-3-heading">Paso 3</h4>
-            Localiza la sección de <strong>Seguridad</strong> y desmarca:<ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="habilitar-la-proteccion-contra-la-falsificacion-de-peticion-en-sitios-cruzados-csrf">
-          <div class="step-number">4</div>
-          <div class="step-body">
-            <h4 id="habilitar-la-proteccion-contra-la-falsificacion-de-peticion-en-sitios-cruzados-csrf-heading">Habilitar la protección contra la falsificación de petición en sitios cruzados (CSRF)</h4>
-            .
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="habilitar-la-validacion-de-la-cabecera-host">
-          <div class="step-number">5</div>
-          <div class="step-body">
-            <h4 id="habilitar-la-validacion-de-la-cabecera-host-heading">Habilitar la validación de la cabecera Host</h4>
-             (Host header validation).</li>
+<ol>
+<li>Abre la interfaz web de qBittorrent (<code>http://IP_SERVIDOR:8080</code>).</li>
+<li>Ve a <strong>Opciones</strong> (icono de engranaje o <code>Alt+O</code>) &gt; pestaña <strong>Web UI</strong>.</li>
+<li>Localiza la sección de <strong>Seguridad</strong> y desmarca:<ul>
+<li><strong>Habilitar la protección contra la falsificación de petición en sitios cruzados (CSRF)</strong>.</li>
+<li><strong>Habilitar la validación de la cabecera Host</strong> (Host header validation).</li>
 </ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-6">
-          <div class="step-number">6</div>
-          <div class="step-body">
-            <h4 id="paso-6-heading">Paso 6</h4>
-            En el campo <strong>Evitar la autenticación de clientes en subredes locales</strong>, añade el rango de subredes internas de Docker:
+</li>
+<li>En el campo <strong>Evitar la autenticación de clientes en subredes locales</strong>, añade el rango de subredes internas de Docker:
     <div class="code-container">
       <div class="code-header">
         <div class="code-header-left">
@@ -794,19 +749,8 @@
 </code></pre>
     </div>
     
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="paso-7">
-          <div class="step-number">7</div>
-          <div class="step-body">
-            <h4 id="paso-7-heading">Paso 7</h4>
-            Guarda los cambios. Si la WebUI no es accesible, detén el contenedor y edita directamente el archivo <code>qBittorrent.conf</code> en la carpeta montada:
-          </div>
-        </li>
-        
+</li>
+<li>Guarda los cambios. Si la WebUI no es accesible, detén el contenedor y edita directamente el archivo <code>qBittorrent.conf</code> en la carpeta montada:</li>
 </ol>
 
     <div class="code-container">
@@ -916,6 +860,14 @@ WebUI\AuthSubnetWhitelist=<span class="tok-num">172.16</span>.<span class="tok-n
 <p>Tu navegador accede a qBittorrent desde la red física de tu hogar utilizando la IP del host y el puerto publicado (<code>http://192.168.1.100:8080</code>). Sin embargo, Prowlarr corre dentro de una red virtual aislada en Docker; si intentas usar <code>localhost</code> o la IP de red física sin una regla de enrutamiento NAT adecuada, la conexión se rechaza.</p>
 <h3 id="es-seguro-desactivar-la-proteccion-csrf-en-qbittorrent">¿Es seguro desactivar la protección CSRF en qBittorrent?</h3>
 <p>Sí, siempre que la interfaz WebUI no esté expuesta directamente a Internet mediante apertura de puertos WAN en el router. Dentro de una red Docker privada o tras un Reverse Proxy con autenticación (como Nginx Proxy Manager, Traefik o Authelia), es una práctica habitual requerida por las APIs de automatización.</p>
+<h2 id="referencias-oficiales-y-guias-relacionadas">Referencias Oficiales y Guías Relacionadas</h2>
+<ul>
+<li>Guía relacionada: <a href="/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html">Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro</a></li>
+<li>Guía relacionada: <a href="/articulos/error-docker-network-has-active-endpoints.html">Solución Error Docker network has active endpoints al Eliminar Redes o Usar Compose</a></li>
+<li>Guía relacionada: <a href="/articulos/error-sqlite-corrupt-sonarr.html">Cómo reparar una base de datos SQLite corrupta en Sonarr o Radarr</a></li>
+<li>Documentación oficial: <a href="https://docs.docker.com/engine/network/">Documentación oficial de Docker Networking</a></li>
+<li>Documentación oficial: <a href="https://wiki.servarr.com/sonarr/faq">FAQ oficial de Servarr / Sonarr</a></li>
+</ul>
 
 
           <!-- Prevention Callout Card -->

@@ -121,3 +121,11 @@ sudo apt-mark hold nvidia-driver-* nvidia-utils-*
 * Bloquea la actualización automática de drivers de GPU en entornos de producción mediante `apt-mark hold` para programar los upgrades de forma manual y controlada.
 * Excluye los paquetes de Nvidia del archivo `/etc/apt/apt.conf.d/50unattended-upgrades` en la sección `Unattended-Upgrade::Package-Blacklist`.
 * Configura alertas de monitoreo con Prometheus y `node_exporter` o `dcgm-exporter` para detectar caídas en la inicialización de NVML antes de que afecten a usuarios finales.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)](/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html)
+- Guía relacionada: [Cómo solucionar errores de firmas PGP corruptas y llaves inválidas en CachyOS](/articulos/error-firmas-pgp-pacman-cachyos.html)
+- Guía relacionada: [Cómo solucionar el crasheo VK_ERROR_DEVICE_LOST en juegos Vulkan y Proton](/articulos/error-game-crash-vk-error-device-lost-vulkan.html)
+- Documentación oficial: [Documentación oficial de NVIDIA NVML](https://docs.nvidia.com/deploy/nvml-api/index.html)
+- Documentación oficial: [Arch Wiki: NVIDIA](https://wiki.archlinux.org/title/NVIDIA)

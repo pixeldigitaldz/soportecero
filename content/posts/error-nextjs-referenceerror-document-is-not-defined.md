@@ -129,3 +129,11 @@ El contenido dentro de un componente con `ssr: false` no estará en el HTML inic
 * Nunca accedas a `document.getElementById`, `window.location` o `navigator.userAgent` en el ámbito global del archivo ni en el cuerpo directo de funciones de componentes.
 * Utiliza Server Components para recuperar datos y generar el marcado semántico, delegando las interacciones DOM a componentes hoja (*leaf components*) clientes.
 * Configura ESLint con la regla `react-hooks/exhaustive-deps` para gestionar adecuadamente las dependencias de los hooks que consultan el entorno del navegador.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Advertencia API resolved without sending a response en Next.js](/articulos/error-nextjs-api-resolved-without-response.html)
+- Guía relacionada: [Cómo solucionar el error Unhandled Promise Rejection en React y Async/Await](/articulos/error-react-unhandled-rejection-async-await.html)
+- Guía relacionada: [Optimización de Core Web Vitals (INP, LCP y CLS) en Aplicaciones React y Vite: Code Splitting Manual, Compresión y Pre-renderizado Estático](/articulos/auditoria-rendimiento-react-vite-core-web-vitals-code-splitting.html)
+- Documentación oficial: [Referencia oficial de useEffect en React](https://react.dev/reference/react/useEffect)
+- Documentación oficial: [Documentación oficial de API Routes en Next.js](https://nextjs.org/docs/pages/building-your-application/routing/api-routes)

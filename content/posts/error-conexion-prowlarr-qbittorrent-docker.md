@@ -222,3 +222,11 @@ Tu navegador accede a qBittorrent desde la red física de tu hogar utilizando la
 
 ### ¿Es seguro desactivar la protección CSRF en qBittorrent?
 Sí, siempre que la interfaz WebUI no esté expuesta directamente a Internet mediante apertura de puertos WAN en el router. Dentro de una red Docker privada o tras un Reverse Proxy con autenticación (como Nginx Proxy Manager, Traefik o Authelia), es una práctica habitual requerida por las APIs de automatización.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro](/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html)
+- Guía relacionada: [Solución Error Docker network has active endpoints al Eliminar Redes o Usar Compose](/articulos/error-docker-network-has-active-endpoints.html)
+- Guía relacionada: [Cómo reparar una base de datos SQLite corrupta en Sonarr o Radarr](/articulos/error-sqlite-corrupt-sonarr.html)
+- Documentación oficial: [Documentación oficial de Docker Networking](https://docs.docker.com/engine/network/)
+- Documentación oficial: [FAQ oficial de Servarr / Sonarr](https://wiki.servarr.com/sonarr/faq)

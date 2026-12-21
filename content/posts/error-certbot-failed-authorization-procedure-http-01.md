@@ -21,7 +21,7 @@ El error **`Certbot: Failed authorization procedure. domain.com (http-01): fetch
 | **Puerto 80 bloqueado por firewall o servidor web mal configurado** | Abrir el puerto 80 en el firewall: `ufw allow 80/tcp` |
 | **Ruta del desafío .well-known/acme-challenge inaccesible** | Verificar que el directorio raíz `root` coincida exactamente en Nginx/Apache |
 
-## 🚀 Cómo solucionar el error de autorización HTTP-01 paso a paso
+## Cómo solucionar el error de autorización HTTP-01 paso a paso
 
 ### Paso 1: Comprobar el bloqueo del puerto 80 (HTTP)
 Let's Encrypt exige obligatoriamente que el **puerto 80** esté abierto y accesible desde internet para completar la validación `http-01`, incluso aunque estés configurando una redirección hacia HTTPS (puerto 443).
@@ -93,5 +93,13 @@ No con el método `http-01`, ya que Let's Encrypt inicia siempre la validación 
 ### ¿Por qué falla Certbot si ya tengo Nginx redirigiendo todo a HTTPS?
 Certbot sigue las redirecciones `301` hacia HTTPS, pero si el servidor responde con un certificado caducado o con un `root` distinto en el bloque `server` del puerto `443`, el archivo temporal en `.well-known/acme-challenge/` devolverá `404 Not Found`.
 
-## 🛡️ Consejo de Prevención
+## Consejo de Prevención
 * Utiliza la opción `--webroot` en renovaciones automáticas de Certbot para evitar interrumpir la ejecución de tu servidor web Nginx o Apache.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo diagnosticar y reparar el error 502 Bad Gateway en Nginx reverse proxy](/articulos/error-bad-gateway-502-nginx-upstream.html)
+- Guía relacionada: [Error 522 Cloudflare Connection Timed Out en Nginx y UFW](/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html)
+- Guía relacionada: [¿Por qué no se ejecuta mi tarea de Cron? Diagnóstico paso a paso](/articulos/error-cron-job-not-running.html)
+- Documentación oficial: [Tipos de desafío en Let's Encrypt](https://letsencrypt.org/docs/challenge-types/)
+- Documentación oficial: [Documentación oficial de Certbot (EFF)](https://eff-certbot.readthedocs.io/en/stable/)

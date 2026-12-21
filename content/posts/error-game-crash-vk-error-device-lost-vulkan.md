@@ -21,7 +21,7 @@ El error `VK_ERROR_DEVICE_LOST` (-4) en la API gráfica Vulkan indica que la uni
 | **Crasheos esporádicos en Proton al cargar áreas pesadas o activar Ray Tracing**: Incompatibilidad en la caché de shaders de DXVK/VKD3D o asignación excesiva de VRAM | Limpiar la caché de shaders y ajustar variables de entorno de DXVK/VKD3D |
 | **Fallo inmediato al iniciar títulos Vulkan/DX12 en tarjetas AMD o NVIDIA**: Controlador de GPU obsoleto o capa *Vulkan implicit layer* conflictiva | Actualizar controladores (Mesa RADV / NVIDIA) y desactivar capas secundarias de trazado |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Limpiar la caché de Shaders de DXVK y Steam Proton
 Una caché de shaders corrupta es una de las causas más frecuentes de cuelgues del dispositivo gráfico. Elimina los datos temporales del juego para forzar su regeneración limpia:
@@ -68,9 +68,40 @@ Windows Registry Editor Version 5.00
 ```
 *(Esto incrementa el margen de espera de la GPU a 10 segundos antes de forzar el reinicio de los controladores).*
 
-## 🛡️ Consejos de Prevención
+## Diagnóstico en Logs del Kernel y Confirmación de Causa Raíz
+
+Antes de modificar frecuencias o registros del sistema, identifica si el cierre proviene de un *GPU hang* real del controlador, un agotamiento de memoria VRAM o una capa Vulkan incompatible revisando los logs inmediatamente posteriores al fallo:
+
+```bash
+# Linux: errores del controlador AMDGPU o NVIDIA en el arranque actual
+sudo journalctl -k -b --no-pager | grep -iE 'amdgpu|nvidia|xid|ring.*timeout|gpu reset|oom' | tail -n 30
+
+# Verificar capas Vulkan implícitas instaladas que pueden colisionar con Proton
+vulkaninfo --summary 2>/dev/null | grep -iE 'GPU|driver|apiVersion'
+ls -la /usr/share/vulkan/implicit_layer.d/ ~/.local/share/vulkan/implicit_layer.d/ 2>/dev/null
+```
+
+Si en el registro del kernel aparece `ring gfx timeout` en AMD o errores `NVRM: Xid` (por ejemplo Xid 13, 31 o 79) en NVIDIA, se trata de una caída real de la canalización gráfica o del suministro eléctrico/PCIe, no de la caché de shaders. En esos casos, prueba desactivar temporalmente `MangoHud`, `vkBasalt` u overlays de captura con `MANGOHUD=0 DISABLE_VKBASALT=1 %command%` y limita la tasa de cuadros para comprobar si el pico de consumo o temperatura provoca el reinicio.
+
+## Preguntas Frecuentes
+
+### ¿Borrar la carpeta `shadercache` elimina mis partidas guardadas?
+No. Las partidas guardadas de Proton viven en `compatdata/<APPID>/pfx` (o en Steam Cloud). La carpeta `shadercache` solo almacena shaders compilados que Steam y DXVK reconstruyen automáticamente.
+
+### ¿Qué significa que `VK_ERROR_DEVICE_LOST` ocurra únicamente con Ray Tracing activado?
+VKD3D-Proton utiliza extensiones Vulkan de trazado de rayos muy exigentes en VRAM y controladores. Prueba desactivar Ray Tracing en el juego o retirar `VKD3D_CONFIG=dxr11` y actualizar Mesa/NVIDIA antes de atribuirlo a fallo de hardware.
+
+## Consejos de Prevención
 
 Prácticas de seguridad recomendadas:
 - **Evita Overclocks e Undervolts Inestables**: Vulkan utiliza la arquitectura del chip gráfico de forma mucho más directa que DirectX 11. Perfiles de voltaje que parecen estables en pruebas sintéticas pueden causar un `VK_ERROR_DEVICE_LOST` instantáneo bajo carga de Vulkan.
 - **Mantén los controladores gráficos al día**: Si usas Linux con GPU AMD o Intel, asegúrate de contar con versiones recientes de la pila gráfica Mesa (`mesa-vulkan-drivers` / `vulkan-radeon`).
 - **Monitorea el consumo de VRAM**: Superar el límite físico de memoria de la tarjeta de video puede forzar la caída del buffer en Vulkan. Reduce la calidad de las texturas en las opciones gráficas del juego si el error ocurre tras largas sesiones de juego.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo solucionar el error [drm:amdgpu_job_timedout] y congelamientos de GPU en Linux](/articulos/solucion-crasheo-gpu-hang-amdgpu-linux.html)
+- Guía relacionada: [Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan](/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html)
+- Guía relacionada: [Solución Error Nvidia NVML: Driver/library version mismatch en Linux](/articulos/error-nvidia-nvml-driver-library-version-mismatch.html)
+- Documentación oficial: [Repositorio oficial de DXVK](https://github.com/doitsujin/dxvk)
+- Documentación oficial: [Repositorio oficial de VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)

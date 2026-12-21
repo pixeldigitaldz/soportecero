@@ -27,7 +27,7 @@ Aunque los repetidores DERP garantizan que tus equipos nunca pierdan conectivida
 | **Firewall local o de hosting bloqueando tráfico UDP entrante** | Permitir el puerto de escucha UDP `41641` en UFW/iptables y en el grupo de seguridad de tu proveedor en la nube |
 | **NAT simétrico o CGNAT impidiendo la negociación de puertos (NAT Traversal)** | Habilitar UPnP o NAT-PMP en el router doméstico o configurar reenvío de puertos (Port Forwarding) estático hacia el puerto `41641/udp` |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Diagnosticar si tu tráfico está pasando por repetidores DERP
 
@@ -115,3 +115,10 @@ No. Los servidores DERP son relays ciegos que solo reenvían paquetes cifrados d
 
 ### ¿Por qué mi conexión pasa a DERP si ambos nodos están en la misma red local?
 Esto ocurre habitualmente cuando el router tiene activado el aislamiento de clientes (*Client Isolation*) o AP Isolation en redes Wi-Fi, impidiendo que dos dispositivos se comuniquen entre sí directamente a través de sus direcciones IP privadas.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error SSH client_loop: send disconnect: Broken pipe en Linux](/articulos/error-ssh-broken-pipe-client-loop-send-disconnect.html)
+- Guía relacionada: [Error 522 Cloudflare Connection Timed Out en Nginx y UFW](/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html)
+- Guía relacionada: [Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro](/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html)
+- Documentación oficial: [Guía oficial de Firewalls en Tailscale](https://tailscale.com/kb/1181/firewalls)

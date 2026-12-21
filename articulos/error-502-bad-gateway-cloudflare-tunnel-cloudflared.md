@@ -136,3 +136,11 @@ Porque al abrirlo desde tu navegador usas el puerto publicado en el host (ej. `8
 * Utiliza nombres de servicio explícitos en redes Docker dedicadas (`tunnel_net`) en lugar de `network_mode: host` cuando quieras mantener tus servicios aislados sin abrir puertos al exterior.
 * Configura el parámetro `httpHostHeader` cuando redirijas el túnel hacia un VirtualHost de Nginx o Apache que filtre peticiones por nombre de dominio.
 * Monitoriza la versión de `cloudflared` periódicamente (`cloudflared version`), ya que versiones muy antiguas pierden compatibilidad con protocolos QUIC/HTTP2 del borde de Cloudflare.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error 522 Cloudflare Connection Timed Out en Nginx y UFW](/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html)
+- Guía relacionada: [Cómo diagnosticar y reparar el error 502 Bad Gateway en Nginx reverse proxy](/articulos/error-bad-gateway-502-nginx-upstream.html)
+- Guía relacionada: [Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro](/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html)
+- Documentación oficial: [Documentación oficial de Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+- Documentación oficial: [Solución de errores 5xx en Cloudflare](https://developers.cloudflare.com/support/troubleshooting/cloudflare-errors/troubleshooting-cloudflare-5xx-errors/)

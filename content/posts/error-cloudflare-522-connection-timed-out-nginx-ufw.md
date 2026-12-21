@@ -128,3 +128,11 @@ Pasar a DNS-Only (nube gris) expone la IP real de tu servidor y evita el proxy d
 * Automatiza la actualización semanal de los rangos IP de Cloudflare en tu configuración `set_real_ip_from` y reglas de firewall mediante un script en `cron`.
 * Configura Cloudflare Authenticated Origin Pulls (mTLS) para aceptar tráfico únicamente desde la red de Cloudflare en el puerto `443`, evitando exponer el origen a escaneos directos.
 * Monitoriza la cola de conexiones activas y descartes TCP con `ss -s` y `netstat -s | grep -i listen` ante picos de tráfico.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error 502 Bad Gateway en Cloudflare Tunnel (cloudflared)](/articulos/error-502-bad-gateway-cloudflare-tunnel-cloudflared.html)
+- Guía relacionada: [Cómo diagnosticar y reparar el error 502 Bad Gateway en Nginx reverse proxy](/articulos/error-bad-gateway-502-nginx-upstream.html)
+- Guía relacionada: [Error Certbot 'Failed authorization procedure (http-01)](/articulos/error-certbot-failed-authorization-procedure-http-01.html)
+- Documentación oficial: [Solución de errores 5xx en Cloudflare](https://developers.cloudflare.com/support/troubleshooting/cloudflare-errors/troubleshooting-cloudflare-5xx-errors/)
+- Documentación oficial: [Módulo HTTP Upstream de Nginx](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)

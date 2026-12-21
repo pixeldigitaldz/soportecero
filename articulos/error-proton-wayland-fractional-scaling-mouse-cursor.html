@@ -128,6 +128,30 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Por qué el cursor queda desplazado solo en pantalla completa sin bordes (Borderless Windowed)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Porque en modo Borderless el juego suele heredar las coordenadas lógicas escaladas por Xwayland en lugar de las coordenadas físicas del monitor. Cambiar el juego a pantalla completa exclusiva, ajustar el escalado X11 a Aplicado por las propias aplicaciones o ejecutar bajo gamescope alinea ambas mallas de coordenadas."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿PROTON_ENABLE_WAYLAND=1 funciona en cualquier versión de Proton?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Requiere Proton Experimental reciente, Proton 10+ o GE-Proton 9/10+, donde el controlador winewayland.drv incluye mejoras de foco y captura relativa de ratón."
+      }
+    }
+  ]
+}
+  </script>
     
 </head>
 <body>
@@ -359,6 +383,45 @@
         </ul>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-del-escalado-activo-y-resolucion-de-casos-borde" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación del Escalado Activo y Resolución de Casos Borde</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#por-que-el-cursor-queda-desplazado-solo-en-pantalla-completa-sin-bordes-borderless-windowed" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué el cursor queda desplazado solo en pantalla completa sin bordes (Borderless Windowed)?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#protonenablewayland1-funciona-en-cualquier-version-de-proton" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿PROTON_ENABLE_WAYLAND=1 funciona en cualquier versión de Proton?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#referencias-oficiales-y-guias-relacionadas" class="toc-link">
+            <span class="toc-number">05</span>
+            <span class="toc-text">Referencias Oficiales y Guías Relacionadas</span>
+          </a>
+        </li>
+      
         </ul>
       </div>
     </nav>
@@ -507,6 +570,71 @@ WINEPREFIX=~/.steam/steam/steamapps/compatdata/<span class="tok-num">1086940</sp
 </code></pre>
     </div>
     
+<h2 id="verificacion-del-escalado-activo-y-resolucion-de-casos-borde">Verificación del Escalado Activo y Resolución de Casos Borde</h2>
+<p>Tras configurar el escalado de Xwayland o activar <code>PROTON_ENABLE_WAYLAND=1</code>, comprueba en el registro de Proton qué backend de pantalla está utilizando realmente el juego y si existen errores de protocolo:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-cmt"># Confirmar el estado de escalado X11/Wayland en KDE Plasma o Hyprland</span>
+wayland-info <span class="tok-num">2</span>&gt;/dev/null | <span class="tok-kw">grep</span> <span class="tok-prop">-iE</span> <span class="tok-cmt">&#39;pointer_constraints|relative_pointer|fractional_scale&#39;</span>
+hyprctl monitors <span class="tok-num">2</span>&gt;/dev/null | <span class="tok-kw">grep</span> <span class="tok-prop">-E</span> <span class="tok-cmt">&#39;Monitor|scale|resolution&#39; || true</span>
+</code></pre>
+    </div>
+    
+<p>Si al activar <code>PROTON_ENABLE_WAYLAND=1</code> un juego antiguo no abre, se queda sin audio o pierde la integración con el overlay de Steam, retira la variable solo para ese título y opta por <strong>Gamescope</strong> con resolución nativa explícita:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code>gamescope <span class="tok-prop">-W</span> <span class="tok-num">2560</span> <span class="tok-prop">-H</span> <span class="tok-num">1440</span> <span class="tok-prop">-r</span> <span class="tok-num">144</span> <span class="tok-prop">-f</span> <span class="tok-prop">--force-grab-cursor</span> <span class="tok-prop">--</span> %command%
+</code></pre>
+    </div>
+    
+<p>El flag <code>--force-grab-cursor</code> obliga a Gamescope a confinar el ratón dentro del viewport del juego, solucionando el escape de puntero en configuraciones multimonitor sin depender del escalado fraccional del escritorio.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="por-que-el-cursor-queda-desplazado-solo-en-pantalla-completa-sin-bordes-borderless-windowed">¿Por qué el cursor queda desplazado solo en pantalla completa sin bordes (<em>Borderless Windowed</em>)?</h3>
+<p>Porque en modo <em>Borderless</em> el juego suele heredar las coordenadas lógicas escaladas por Xwayland en lugar de las coordenadas físicas del monitor. Cambiar el juego a pantalla completa exclusiva, ajustar el escalado X11 a <em>Aplicado por las propias aplicaciones</em> o ejecutar bajo <code>gamescope</code> alinea ambas mallas de coordenadas.</p>
+<h3 id="protonenablewayland1-funciona-en-cualquier-version-de-proton">¿<code>PROTON_ENABLE_WAYLAND=1</code> funciona en cualquier versión de Proton?</h3>
+<p>No. Requiere Proton Experimental reciente, Proton 10+ o GE-Proton 9/10+, donde el controlador <code>winewayland.drv</code> incluye mejoras de foco y captura relativa de ratón.</p>
+<h2 id="referencias-oficiales-y-guias-relacionadas">Referencias Oficiales y Guías Relacionadas</h2>
+<ul>
+<li>Guía relacionada: <a href="/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html">Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)</a></li>
+<li>Guía relacionada: <a href="/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html">Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan</a></li>
+<li>Guía relacionada: <a href="/articulos/error-wayland-obs-studio-screen-black-pipewire.html">Cómo solucionar la pantalla negra en OBS Studio bajo Wayland y PipeWire</a></li>
+<li>Documentación oficial: <a href="https://github.com/ValveSoftware/Proton">Repositorio oficial de ValveSoftware/Proton</a></li>
+<li>Documentación oficial: <a href="https://wiki.archlinux.org/title/Wayland">Arch Wiki: Wayland</a></li>
+</ul>
 
 
           <!-- Prevention Callout Card -->

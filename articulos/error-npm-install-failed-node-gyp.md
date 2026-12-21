@@ -140,3 +140,11 @@ Ejecutar `sudo npm install` para solucionar problemas de permisos en la compilac
 
 ### ¿Qué diferencia existe entre node-gyp y node-addon-api?
 `node-gyp` es la herramienta de construcción CLI que coordina los compiladores (GCC, Clang, MSVC) para generar los archivos binarios `.node`. `node-addon-api` es el conjunto de cabeceras en C++ que proporciona abstracciones estables sobre la API C de N-API de Node.js, garantizando que un addon compilado no se rompa al actualizar versiones menores de Node.js.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución a errores de permisos insuficientes al instalar paquetes globales con NPM](/articulos/error-node-modules-insufficient-permissions.html)
+- Guía relacionada: [Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js](/articulos/error-javascript-heap-out-of-memory-nodejs-build.html)
+- Guía relacionada: [Error ''failed to solve: process did not complete successfully'' en Docker Build](/articulos/error-docker-failed-to-solve-process-did-not-complete-successfully.html)
+- Documentación oficial: [Opciones CLI de Node.js](https://nodejs.org/api/cli.html)
+- Documentación oficial: [Guía oficial de permisos EACCES en npm](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally)

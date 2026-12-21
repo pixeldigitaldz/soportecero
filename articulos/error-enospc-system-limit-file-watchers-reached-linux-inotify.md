@@ -137,3 +137,11 @@ Los sistemas de archivos de red como NFS o SMB no propagan eventos `inotify` del
 * Utiliza archivos modulares en `/etc/sysctl.d/` (como `99-inotify.conf`) para que las actualizaciones del paquete base del sistema no sobrescriban tus ajustes del kernel.
 * Mantén los entornos virtuales de Python (`.venv`) o artefactos de compilación pesados fuera de las rutas observadas en caliente por servidores de desarrollo.
 * Evita activar `usePolling: true` en discos locales rápidos (`ext4`, `btrfs`), ya que el polling consume CPU constantemente; úsalo únicamente en montajes de red o volúmenes Windows→WSL2 que no emiten eventos `inotify`.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error Too many open files en Linux, Systemd y Docker (ulimit y LimitNOFILE)](/articulos/error-linux-too-many-open-files-ulimit.html)
+- Guía relacionada: [Error Out of Memory OOM Killer en Linux y Systemd Cómo Diagnosticar y Evitar Caídas](/articulos/error-systemd-oom-killer-memory-leak-linux.html)
+- Guía relacionada: [Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js](/articulos/error-javascript-heap-out-of-memory-nodejs-build.html)
+- Documentación oficial: [Documentación del Kernel Linux: sysctl fs (inotify)](https://docs.kernel.org/admin-guide/sysctl/fs.html)
+- Documentación oficial: [Manual man7 de setrlimit(2)](https://man7.org/linux/man-pages/man2/setrlimit.2.html)

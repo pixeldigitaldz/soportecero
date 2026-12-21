@@ -244,8 +244,16 @@ Un resultado con **CLS < 0.05**, **INP < 150ms** y **LCP < 1.8s** sitúa a tu ap
 
 Si desarrollas aplicaciones web comerciales o realizas consultorías de optimización de velocidad para clientes, calcula los honorarios de tus servicios y cotizaciones de proyectos utilizando nuestra [Calculadora de Comisiones de Pago](/tools/comisiones-pasarelas-pago.html) y la suite de herramientas para desarrolladores.
 
-## 🛡️ Consejos de Prevención
+## Consejos de Prevención
 
 - **Monitorea el peso del bundle en tu pipeline de CI/CD:** Utiliza herramientas como `bundlesize` o GitHub Actions para rechazar Pull Requests que incrementen el bundle principal en más de un 10%.
 - **Evita importar librerías completas de utilidades:** Nunca hagas `import _ from 'lodash'` o `import * from 'lucide-react'`; utiliza importaciones nombradas directas (`import debounce from 'lodash/debounce'`) para permitir la eliminación de código muerto (*Tree Shaking*).
 - **Prueba el rendimiento en dispositivos de gama media con emulación de CPU lenta:** No audites el rendimiento solo en tu ordenador de desarrollo de alta gama; utiliza Chrome DevTools con *CPU 4x Slowdown* y *Fast 3G* para detectar cuellos de botella de INP que tus usuarios reales experimentan.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js](/articulos/error-javascript-heap-out-of-memory-nodejs-build.html)
+- Guía relacionada: [Solución Error Next.js ReferenceError: document is not defined (App Router y SSR)](/articulos/error-nextjs-referenceerror-document-is-not-defined.html)
+- Guía relacionada: [Cómo solucionar el error Unhandled Promise Rejection en React y Async/Await](/articulos/error-react-unhandled-rejection-async-await.html)
+- Documentación oficial: [Core Web Vitals en web.dev](https://web.dev/articles/vitals)
+- Documentación oficial: [Guía oficial de Build en Vite](https://vite.dev/guide/build.html)

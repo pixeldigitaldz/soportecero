@@ -21,7 +21,7 @@ Al ejecutar OBS Studio en distribuciones Linux modernas con entornos de escritor
 | **La opción de captura PipeWire no aparece en la lista de fuentes de OBS Studio**: Falta el módulo `obs-xdg-portal` o se está forzando a OBS a ejecutarse en modo Xwayland/X11 | Instalar la extensión portal de OBS e iniciar OBS nativamente en Wayland |
 | **El cuadro de diálogo para seleccionar la pantalla aparece, pero OBS muestra un marco negro congelado**: Permisos denegados en PipeWire o sesión de portal colgada por cambios de resolución | Reiniciar los daemon `pipewire` y `wireplumber` sin reiniciar el sistema |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Instalar XDG Desktop Portal y el backend de tu escritorio
 Para que OBS pueda solicitar captura de pantalla a Wayland, necesitas tener el portal base y el backend específico de tu compositor:
@@ -67,8 +67,42 @@ flatpak override --user --socket=wayland com.obsproject.Studio
 
 Dentro de OBS Studio, elimina cualquier fuente antigua de "Captura de pantalla (XSHM)" o "Captura de ventana (Xcomposite)" e inserta una nueva fuente llamada **Screen Capture (PipeWire)** / **Captura de pantalla (PipeWire)**. Al hacerlo, el sistema operativo mostrará una ventana emergente nativa para seleccionar qué monitor o ventana deseas transmitir.
 
-## 🛡️ Consejos de Prevención
+## Verificación del Portal Activo y Depuración en Consola
+
+Cuando la ventana de selección no aparece o la captura sigue negra tras reiniciar `pipewire`, consulta el estado exacto de los servicios de usuario y verifica qué backend está registrando D-Bus:
+
+```bash
+systemctl --user status xdg-desktop-portal pipewire wireplumber --no-pager
+journalctl --user -u xdg-desktop-portal -n 30 --no-pager
+```
+
+Si en los logs aparecen errores como `No backend available` o conflictos entre `xdg-desktop-portal-gnome` y `xdg-desktop-portal-hyprland`, crea o edita `~/.config/xdg-desktop-portal/portals.conf` fijando explícitamente el backend de tu escritorio:
+
+```ini
+[preferred]
+default=hyprland;gtk
+```
+
+*(Sustituye `hyprland` por `kde`, `gnome` o `wlr` según corresponda).* En sistemas con GPU NVIDIA bajo Wayland, también conviene verificar que `nvidia-drm.modeset=1` esté activo (`cat /sys/module/nvidia_drm/parameters/modeset` debe devolver `Y`), ya que sin DRM KMS la captura DMA-BUF de PipeWire entrega fotogramas negros.
+
+## Preguntas Frecuentes
+
+### ¿Por qué funciona la captura de pantalla en Chromium/Firefox pero OBS sigue en negro?
+Si OBS está ejecutándose sobre Xwayland en lugar de Wayland nativo (o es una compilación sin soporte PipeWire), no negocia correctamente el flujo DMA-BUF con el portal. Lánzalo con `QT_QPA_PLATFORM=wayland obs` y confirma que el menú muestra la fuente **Captura de pantalla (PipeWire)**.
+
+### ¿Es normal que OBS vuelva a pedir permiso de pantalla tras cada reinicio?
+En la mayoría de compositores Wayland sí, aunque versiones recientes de KDE Plasma, GNOME y `xdg-desktop-portal-hyprland` soportan tokens de restauración de sesión (`restore_token`) dentro de OBS Studio 30+.
+
+## Consejos de Prevención
 
 - **Evita forzar Xwayland en OBS**: Mantén OBS ejecutándose bajo el cliente nativo Wayland/Qt6 para evitar problemas de sincronización de frames y duplicación de cursores.
 - **Mantén un solo backend portal activo**: Si usas compositores basados en wlroots (Sway, Hyprland), evita tener activos simultáneamente `xdg-desktop-portal-gnome` y `xdg-desktop-portal-wlr` sin una configuración explícita en `~/.config/xdg-desktop-portal/portals.conf`.
 - **Verifica la integración con Flatpak**: Si usas OBS en versión Flatpak, asegúrate de que el paquete `org.freedesktop.portal.Desktop` tenga permisos de acceso ejecutando `flatpak update`.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)](/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html)
+- Guía relacionada: [Cómo solucionar problemas de cursor desalineado y escalado en juegos con Proton en Wayland](/articulos/error-proton-wayland-fractional-scaling-mouse-cursor.html)
+- Guía relacionada: [Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan](/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html)
+- Documentación oficial: [Base de conocimiento de OBS Studio en Linux](https://obsproject.com/kb/linux-installation)
+- Documentación oficial: [Arch Wiki: PipeWire](https://wiki.archlinux.org/title/PipeWire)

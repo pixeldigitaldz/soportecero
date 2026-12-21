@@ -20,7 +20,7 @@ El error de base de datos corrupta en Sonarr o Radarr (identificado en los logs 
 | **Base de datos SQLite de Sonarr/Radarr corrupta por apagado repentino del contenedor** | Restaurar un respaldo automático de la carpeta `Backups/scheduled/` |
 | **Integridad de la base de datos sqlite3 dañada** | Reparar exportando e importando datos: `sqlite3 sonarr.db ".recover" | sqlite3 sonarr_fixed.db` |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Detener el contenedor o servicio afectado
 Antes de manipular la base de datos, debes asegurarte de que no haya ningún proceso escribiendo en ella. Detén el contenedor de Docker correspondiente:
@@ -71,7 +71,15 @@ Además, ten en cuenta que SQLite utiliza archivos temporales `-wal` y `-shm` cu
 ### ¿Por qué Docker y SQLite fallan tanto sobre unidades NAS montadas por SMB o NFS?
 Porque los bloqueos POSIX (`fcntl`) y los mecanismos de sincronización de memoria compartida (`-shm`) que exige SQLite no se comportan de forma atómica sobre sistemas de archivos en red.
 
-## 🛡️ Consejo de Prevención
+## Consejo de Prevención
 
 Prácticas de seguridad recomendadas:
 - Jamás montes las bases de datos de tus contenedores multimedia (`sonarr.db`, `radarr.db` o `plex.db`) sobre rutas de red compartidas mediante protocolos como NFS o SMB/CIFS. SQLite no está diseñado para coordinar accesos simultáneos con latencia de red. La falta de consistencia en el bloqueo de archivos a través de la red corromperá el índice de indexación de inmediato ante la mínima fluctuación de conexión, destruyendo tus configuraciones de forma irreversible.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución al error de conexión rechazada entre Prowlarr y qBittorrent en Docker](/articulos/error-conexion-prowlarr-qbittorrent-docker.html)
+- Guía relacionada: [Cómo crear un script de respaldos automatizados comprimidos en Linux con Tar y Cron](/articulos/automatizar-respaldos-tar-cron.html)
+- Guía relacionada: [Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro](/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html)
+- Documentación oficial: [CLI oficial de SQLite (.recover y PRAGMA)](https://www.sqlite.org/cli.html)
+- Documentación oficial: [FAQ oficial de Servarr / Sonarr](https://wiki.servarr.com/sonarr/faq)

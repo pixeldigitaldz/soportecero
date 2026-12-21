@@ -371,9 +371,9 @@
         </li>
       
         <li class="toc-item">
-          <a href="#step-by-step-technical-implementation" class="toc-link">
+          <a href="#step-by-step-implementation-guide" class="toc-link">
             <span class="toc-number">02</span>
-            <span class="toc-text">Step-by-Step Technical Implementation</span>
+            <span class="toc-text">Step-by-Step Implementation Guide</span>
           </a>
         <ul class="toc-sublist">
 
@@ -441,13 +441,7 @@
     </nav>
     
     
-<h2 id="step-by-step-technical-implementation">
-          <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-          Step-by-Step Technical Implementation
-        </h2>
-
+<h2 id="step-by-step-implementation-guide">🚀 Step-by-Step Implementation Guide</h2>
 <h3 id="step-1-deploy-flaresolverr-to-bypass-cloudflare-protection">Step 1: Deploy FlareSolverr to Bypass Cloudflare Protection</h3>
 <p>If your indexer works in a standard web browser but fails inside Prowlarr with HTTP 403 or Timeout, Cloudflare&#39;s bot management is challenging the connection. Deploy <strong>FlareSolverr</strong>, a headless browser proxy that solves JavaScript challenges and passes session cookies back to Prowlarr:</p>
 <p>Add FlareSolverr to your <code>docker-compose.yml</code> file:</p>
@@ -511,91 +505,18 @@
     </div>
     
 <h3 id="step-2-configure-the-proxy-in-the-prowlarr-dashboard">Step 2: Configure the Proxy in the Prowlarr Dashboard</h3>
-<ol class="steps-list">
-
-        <li class="step-item" id="step-1">
-          <div class="step-number">1</div>
-          <div class="step-body">
-            <h4 id="step-1-heading">Step 1</h4>
-            Open the Prowlarr web interface (<code>http://localhost:9696</code>).
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-2">
-          <div class="step-number">2</div>
-          <div class="step-body">
-            <h4 id="step-2-heading">Step 2</h4>
-            Navigate to <strong>Settings</strong> &gt; <strong>Indexers</strong>.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-3">
-          <div class="step-number">3</div>
-          <div class="step-body">
-            <h4 id="step-3-heading">Step 3</h4>
-            Under the <strong>Indexer Proxies</strong> section, click the <strong>+ (Add)</strong> button and select <strong>FlareSolverr</strong>.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-4">
-          <div class="step-number">4</div>
-          <div class="step-body">
-            <h4 id="step-4-heading">Step 4</h4>
-            Configure the parameters:<ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="name">
-          <div class="step-number">5</div>
-          <div class="step-body">
-            <h4 id="name-heading">Name:</h4>
-             <code>FlareSolverr Proxy</code>
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="host">
-          <div class="step-number">6</div>
-          <div class="step-body">
-            <h4 id="host-heading">Host:</h4>
-             <code>http://flaresolverr:8191</code> (if running in the same Docker network) or <code>http://&lt;host-ip&gt;:8191</code>
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="tags">
-          <div class="step-number">7</div>
-          <div class="step-body">
-            <h4 id="tags-heading">Tags:</h4>
-             Enter a custom tag, such as <code>flaresolverr</code>.</li>
+<ol>
+<li>Open the Prowlarr web interface (<code>http://localhost:9696</code>).</li>
+<li>Navigate to <strong>Settings</strong> &gt; <strong>Indexers</strong>.</li>
+<li>Under the <strong>Indexer Proxies</strong> section, click the <strong>+ (Add)</strong> button and select <strong>FlareSolverr</strong>.</li>
+<li>Configure the parameters:<ul>
+<li><strong>Name:</strong> <code>FlareSolverr Proxy</code></li>
+<li><strong>Host:</strong> <code>http://flaresolverr:8191</code> (if running in the same Docker network) or <code>http://&lt;host-ip&gt;:8191</code></li>
+<li><strong>Tags:</strong> Enter a custom tag, such as <code>flaresolverr</code>.</li>
 </ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-8">
-          <div class="step-number">8</div>
-          <div class="step-body">
-            <h4 id="step-8-heading">Step 8</h4>
-            Click <strong>Test</strong> to verify connection, then click <strong>Save</strong>.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-9">
-          <div class="step-number">9</div>
-          <div class="step-body">
-            <h4 id="step-9-heading">Step 9</h4>
-            Open your failing indexer&#39;s settings and add the <code>flaresolverr</code> tag to its configuration so all traffic routes through the headless solver.
-          </div>
-        </li>
-        
+</li>
+<li>Click <strong>Test</strong> to verify connection, then click <strong>Save</strong>.</li>
+<li>Open your failing indexer&#39;s settings and add the <code>flaresolverr</code> tag to its configuration so all traffic routes through the headless solver.</li>
 </ol>
 <h3 id="step-3-configure-explicit-dns-in-docker-compose">Step 3: Configure Explicit DNS in Docker Compose</h3>
 <p>If the indexer timeout occurs before reaching the tracker&#39;s servers, Docker&#39;s internal DNS resolver (<code>127.0.0.11</code>) may be failing to resolve public domain records through your local router:</p>

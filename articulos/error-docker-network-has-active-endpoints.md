@@ -131,3 +131,11 @@ Sí. Una vez desconectados o detenidos los contenedores que las usaban, ejecuta 
 * Declara las redes compartidas entre distintos stacks (como la red de Traefik o Nginx Proxy Manager) con `external: true` en tus archivos `compose.yaml` para evitar que `docker compose down` intente eliminarlas.
 * Usa siempre `docker compose down --remove-orphans` cuando renombres o retires servicios de un archivo Compose existente.
 * Evita matar procesos `dockerd` o `containerd-shim` con `kill -9` salvo emergencia; utiliza `docker stop` o `systemctl restart docker` para que *libnetwork* libere los *endpoints* limpiamente.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Guía de Arquitectura en Producción: Cómo Aislar Contenedores en Docker Compose con Redes Internas, Límites de Recursos y Reverse Proxy Seguro](/articulos/arquitectura-homelab-docker-compose-redes-aisladas-reverse-proxy.html)
+- Guía relacionada: [Solución al error de conexión rechazada entre Prowlarr y qBittorrent en Docker](/articulos/error-conexion-prowlarr-qbittorrent-docker.html)
+- Guía relacionada: [Error Docker: failed to create shim task: OCI runtime create failed](/articulos/error-docker-failed-to-create-shim-task-oci-runtime-create-failed.html)
+- Documentación oficial: [Documentación oficial de Docker Networking](https://docs.docker.com/engine/network/)
+- Documentación oficial: [Documentación oficial de Docker Engine run](https://docs.docker.com/engine/reference/run/)

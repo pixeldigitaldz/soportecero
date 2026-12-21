@@ -198,8 +198,16 @@ MANGOHUD=1 %command%
 
 Al inspeccionar el gráfico de frametime en MangoHud, una línea completamente plana y sin picos verticales confirma que las mitigaciones del kernel y la compresión en ZRAM han estabilizado la canalización de cuadros de tu equipo.
 
-## 🛡️ Consejos de Prevención
+## Consejos de Prevención
 
 - **No desactives `split_lock_mitigate` en servidores de producción:** Este ajuste es ideal para estaciones de trabajo y PCs de gaming personales; en servidores web públicos o entornos multiusuario con máquinas virtuales, la mitigación previene ataques maliciosos de denegación de servicio.
 - **Mantén actualizados los paquetes de controladores gráficos Mesa:** Las optimizaciones de compilación de shaders (GPL) y sincronización explícita evolucionan rápidamente en cada versión menor de Mesa.
 - **Evita saturar el prefijo de lanzamiento con decenas de variables obsoletas:** Muchas variables populares en foros antiguos (como `__GL_THREADED_OPTIMIZATIONS`) hoy están integradas de forma nativa por los propios controladores y forzarlas manualmente puede causar inestabilidad.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)](/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html)
+- Guía relacionada: [Cómo solucionar el crasheo VK_ERROR_DEVICE_LOST en juegos Vulkan y Proton](/articulos/error-game-crash-vk-error-device-lost-vulkan.html)
+- Guía relacionada: [Cómo solucionar problemas de cursor desalineado y escalado en juegos con Proton en Wayland](/articulos/error-proton-wayland-fractional-scaling-mouse-cursor.html)
+- Documentación oficial: [Repositorio oficial de DXVK](https://github.com/doitsujin/dxvk)
+- Documentación oficial: [Repositorio oficial de ValveSoftware/Proton](https://github.com/ValveSoftware/Proton)

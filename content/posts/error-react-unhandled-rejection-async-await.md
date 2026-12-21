@@ -22,7 +22,7 @@ El mensaje de error **"Unhandled Promise Rejection"** (o `Uncaught (in promise)`
 | **Rejection no capturado dentro de un `useEffect`**: Promesa lanzada dentro de un handler de evento o efecto que falta por retornar o tratar los errores | Crear una función interna `async` dentro del `useEffect` e implementar manejo de errores explícito |
 | **Errores 4xx/5xx de API no son detectados como rechazos en `fetch()`**: `fetch()` no rechaza la promesa por códigos de estado HTTP de error (ej. 404 o 500) a menos que se fuerce manualmente | Validar `response.ok` antes de procesar el cuerpo JSON y lanzar un `Error` si es falso |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Capturar errores en funciones `async/await` con `try...catch...finally`
 La causa más común es invocar un método asíncrono sin interceptar posibles fallos. Modifica tus controladores de eventos o funciones de consulta:
@@ -112,8 +112,51 @@ if (typeof window !== 'undefined') {
 }
 ```
 
-## 🛡️ Consejos de Prevención
+## Cancelación de Peticiones con AbortController y Casos Borde
+
+En aplicaciones React con navegación rápida o búsquedas en tiempo real, el patrón `let isMounted = true` evita actualizar estado en componentes desmontados, pero **no cancela** la petición HTTP en vuelo ni impide condiciones de carrera si una respuesta lenta sobrescribe otra más reciente. La práctica recomendada es utilizar `AbortController`:
+
+```jsx
+useEffect(() => {
+  const controller = new AbortController();
+
+  async function loadUser() {
+    try {
+      const res = await fetch(`/api/users/${userId}`, { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setUser(data);
+    } catch (err) {
+      if (err.name === 'AbortError') return; // Cancelación esperada al desmontar
+      setError(err.message);
+    }
+  }
+
+  loadUser();
+  return () => controller.abort();
+}, [userId]);
+```
+
+Recuerda también que `res.json()` puede lanzar un `SyntaxError` cuando el backend responde con un error HTML (por ejemplo un `502 Bad Gateway` de Nginx en lugar de JSON). En ese caso el bloque `catch` capturará el fallo correctamente siempre que hayas envuelto tanto `fetch(...)` como `await res.json()` dentro del mismo `try...catch`.
+
+## Preguntas Frecuentes
+
+### ¿Por qué en desarrollo con React StrictMode veo dos peticiones y a veces un `AbortError`?
+En desarrollo, `React.StrictMode` monta, desmonta y remonta cada efecto intencionalmente para detectar efectos secundarios sin limpieza. Al usar `AbortController`, la primera petición se cancela limpiamente; basta ignorar `err.name === 'AbortError'` en el bloque `catch`.
+
+### ¿`window.addEventListener('unhandledrejection')` sustituye a `try...catch`?
+No. Es un mecanismo de observabilidad y respaldo (por ejemplo para enviar telemetría a Sentry), pero no recupera el flujo ni el estado de la interfaz del componente que falló.
+
+## Consejos de Prevención
 
 - **Recuerda que `fetch()` no rechaza por códigos HTTP 404/500**: Comprueba siempre `response.ok` antes de transformar la respuesta a JSON o datos binarios.
 - **Usa Axios si prefieres rechazo automático**: A diferencia de la Fetch API nativa, librerías como `axios` rechazan la Promesa automáticamente para cualquier respuesta fuera del rango 2xx.
 - **Utiliza React Error Boundaries**: Combina el manejo local de Promesas con *Error Boundaries* en componentes de nivel superior para evitar que excepciones críticas rompan toda la interfaz de usuario.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Advertencia API resolved without sending a response en Next.js](/articulos/error-nextjs-api-resolved-without-response.html)
+- Guía relacionada: [Solución Error Next.js ReferenceError: document is not defined (App Router y SSR)](/articulos/error-nextjs-referenceerror-document-is-not-defined.html)
+- Guía relacionada: [Optimización de Core Web Vitals (INP, LCP y CLS) en Aplicaciones React y Vite: Code Splitting Manual, Compresión y Pre-renderizado Estático](/articulos/auditoria-rendimiento-react-vite-core-web-vitals-code-splitting.html)
+- Documentación oficial: [Using the Fetch API en MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
+- Documentación oficial: [Referencia oficial de useEffect en React](https://react.dev/reference/react/useEffect)

@@ -19,7 +19,7 @@ El fallo más recurrente con las tareas automatizadas de Cron es que el script o
 | **Servicio de cron deshabilitado o detenido** | Iniciar el demonio de cron: `systemctl enable --now cron` (o `crond`) |
 | **Falta de salto de línea al final del archivo crontab o rutas relativas** | Usar siempre rutas absolutas para comandos y ejecutables en la sintaxis de cron |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Forzar el uso de rutas absolutas en comandos y scripts
 Cron no carga las variables de entorno de tu archivo `.bashrc` ni hereda la variable `PATH` de tu sesión interactiva. Por lo tanto, no sabrá dónde están binarios como `python3`, `node` o `git` a menos que utilices rutas completas:
@@ -66,7 +66,7 @@ Porque tu sesión interactiva carga `~/.bashrc`, `~/.profile` y variables person
 ### ¿Cómo pruebo rápidamente si Cron está ejecutando tareas sin esperar 24 horas?
 Crea una tarea temporal de prueba con `* * * * * /usr/bin/date >> /tmp/cron_test.log 2>&1`, espera un minuto, verifica el archivo `/tmp/cron_test.log` y elimínala tras confirmar el funcionamiento.
 
-## 🛡️ Consejo de Prevención
+## Consejo de Prevención
 
 Prácticas de seguridad recomendadas:
 - Siempre declara la variable `PATH` y el shell preferido explícitamente en la parte superior de tu archivo de programación crontab (`crontab -e`) para garantizar que la ejecución no dependa de variables externas heredadas:
@@ -74,3 +74,10 @@ Prácticas de seguridad recomendadas:
   SHELL=/bin/bash
   PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
   ```
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo crear un script de respaldos automatizados comprimidos en Linux con Tar y Cron](/articulos/automatizar-respaldos-tar-cron.html)
+- Guía relacionada: [Error Certbot 'Failed authorization procedure (http-01)](/articulos/error-certbot-failed-authorization-procedure-http-01.html)
+- Guía relacionada: [Error Out of Memory OOM Killer en Linux y Systemd Cómo Diagnosticar y Evitar Caídas](/articulos/error-systemd-oom-killer-memory-leak-linux.html)
+- Documentación oficial: [Manual oficial crontab(5) (man7.org)](https://man7.org/linux/man-pages/man5/crontab.5.html)

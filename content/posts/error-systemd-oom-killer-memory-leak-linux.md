@@ -122,3 +122,11 @@ No resuelve una fuga de memoria (*memory leak*), pero proporciona un margen de s
 * Configura `MemoryHigh` y `MemoryMax` en todos tus servicios de aplicación (`Node.js`, `Python`, `Java`, contenedores) para contener cualquier fuga de memoria dentro de su propio *cgroup*.
 * Captura *heap snapshots* o perfiles de memoria antes de reiniciar un servicio que crece de forma lineal cada hora.
 * Mantén un espacio de intercambio (`zram` o `swapfile` de al menos 2 GB en VPS pequeños) y configura alertas de monitorización cuando la memoria disponible baje del 15 %.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error Too many open files en Linux, Systemd y Docker (ulimit y LimitNOFILE)](/articulos/error-linux-too-many-open-files-ulimit.html)
+- Guía relacionada: [Error Docker: failed to create shim task: OCI runtime create failed](/articulos/error-docker-failed-to-create-shim-task-oci-runtime-create-failed.html)
+- Guía relacionada: [Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan](/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html)
+- Documentación oficial: [Control de recursos en systemd (MemoryMax/OOM)](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)
+- Documentación oficial: [Guía sysctl del Kernel Linux](https://docs.kernel.org/admin-guide/sysctl/fs.html)

@@ -20,7 +20,7 @@ El error **SSH Connection Refused** (o `connection refused ssh`) ocurre cuando t
 | **Servicio SSH (sshd) detenido en el servidor de destino** | Iniciar el servicio SSH: `sudo systemctl start sshd` |
 | **Filtro de seguridad o puerto por defecto bloqueado** | Verificar conexión en el puerto asignado con `ssh -p PUERTO usuario@host` |
 
-## 🚀 Cómo solucionar el error SSH Connection Refused paso a paso
+## Cómo solucionar el error SSH Connection Refused paso a paso
 
 ### Paso 1: Verificar el estado del servicio OpenSSH en el servidor
 Si tienes acceso local o mediante la consola KVM / Web Console de tu VPS, comprueba si el demonio SSH está ejecutándose:
@@ -78,8 +78,16 @@ Asimismo, si tu servidor cuenta con **Fail2Ban** o **CrowdSec**, es muy habitual
 ### ¿Por qué en Ubuntu 24.04 el servicio se llama `ssh` y usa `ssh.socket`?
 Ubuntu 24.04 utiliza *systemd socket activation* por defecto mediante `ssh.socket`. Si cambias el puerto en `/etc/ssh/sshd_config`, debes ejecutar `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket` para que el nuevo puerto entre en vigor.
 
-## 🛡️ Consejo de Prevención
+## Consejo de Prevención
 Prácticas de seguridad recomendadas para SSH:
 * No uses el puerto 22 por defecto en servidores de producción expuestos a internet.
 * Deshabilita el acceso directo al usuario root modificando `/etc/ssh/sshd_config` (`PermitRootLogin no`).
 * Configura la autenticación mediante Llaves SSH (`SSH Keys`) y deshabilita el acceso por contraseña.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error SSH client_loop: send disconnect: Broken pipe en Linux](/articulos/error-ssh-broken-pipe-client-loop-send-disconnect.html)
+- Guía relacionada: [Error 522 Cloudflare Connection Timed Out en Nginx y UFW](/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html)
+- Guía relacionada: [Cómo solucionar la alta latencia y forzar conexión directa en Tailscale (evitar DERP)](/articulos/error-tailscale-derp-relay-direct-connection.html)
+- Documentación oficial: [Manual oficial de sshd_config (OpenBSD)](https://man.openbsd.org/sshd_config)
+- Documentación oficial: [Guía de firewall para Tailscale](https://tailscale.com/kb/1181/firewalls)

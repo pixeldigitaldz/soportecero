@@ -20,7 +20,7 @@ El **parpadeo visual (*flickering*), tartamudeo (*stuttering*) o desincronizaci�
 | **Falta de soporte de Explicit Sync en controladores Nvidia anteriores a la serie 555** | Actualizar los controladores propietarios de Nvidia a la versión 555.58 o superior |
 | **Desincronización de fotogramas entre XWayland y el servidor Wayland** | Habilitar la bandera de sincronización explícita en el archivo de configuración del compositor |
 
-## 🚀 Cómo corregir el rendimiento de NVIDIA en Wayland paso a paso
+## Cómo corregir el rendimiento de NVIDIA en Wayland paso a paso
 
 ### Paso 1: Verificar e instalar controladores NVIDIA 555+ (Explicit Sync)
 La causa raíz histórica del lag en NVIDIA/Wayland se solucionó con el protocolo de **Sincronización Explícita (Explicit Sync)** disponible a partir de la versión **555** de los controladores propietarios.
@@ -89,5 +89,13 @@ Necesitas drivers propietarios NVIDIA `555.58` o superiores, `xorg-xwayland` `24
 ### ¿Es seguro activar `nvidia-drm.fbdev=1` en portátiles híbridos (Intel/AMD + NVIDIA)?
 Sí en kernels `6.8+` y drivers `555+`, aunque si notas pantalla negra en tty al arrancar en portátiles Optimus antiguos, prueba mantener `nvidia-drm.modeset=1` y retirar temporalmente `nvidia-drm.fbdev=1`.
 
-## 🛡️ Consejo de Prevención y Juegos en Steam
+## Consejo de Prevención y Juegos en Steam
 * En las opciones de lanzamiento de juegos de Steam en Wayland, puedes desactivar VSync interno si usas G-Sync / FreeSync activado en la pantalla.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo solucionar problemas de cursor desalineado y escalado en juegos con Proton en Wayland](/articulos/error-proton-wayland-fractional-scaling-mouse-cursor.html)
+- Guía relacionada: [Solución Error Nvidia NVML: Driver/library version mismatch en Linux](/articulos/error-nvidia-nvml-driver-library-version-mismatch.html)
+- Guía relacionada: [Cómo solucionar la pantalla negra en OBS Studio bajo Wayland y PipeWire](/articulos/error-wayland-obs-studio-screen-black-pipewire.html)
+- Documentación oficial: [Arch Wiki: NVIDIA](https://wiki.archlinux.org/title/NVIDIA)
+- Documentación oficial: [Arch Wiki: Wayland](https://wiki.archlinux.org/title/Wayland)

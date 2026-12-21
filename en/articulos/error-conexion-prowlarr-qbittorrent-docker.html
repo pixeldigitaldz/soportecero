@@ -307,9 +307,9 @@
         </li>
       
         <li class="toc-item">
-          <a href="#step-by-step-technical-implementation" class="toc-link">
+          <a href="#step-by-step-implementation-guide" class="toc-link">
             <span class="toc-number">03</span>
-            <span class="toc-text">Step-by-Step Technical Implementation</span>
+            <span class="toc-text">Step-by-Step Implementation Guide</span>
           </a>
         <ul class="toc-sublist">
 
@@ -515,13 +515,7 @@
     </div>
     
 <hr>
-<h2 id="step-by-step-technical-implementation">
-          <svg class="step-solution-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-          </svg>
-          Step-by-Step Technical Implementation
-        </h2>
-
+<h2 id="step-by-step-implementation-guide">Step-by-Step Implementation Guide</h2>
 <h3 id="step-1-configure-a-shared-bridge-network-in-docker-compose">Step 1: Configure a Shared Bridge Network in Docker Compose</h3>
 <p>When running Prowlarr and qBittorrent within the same Compose project, establish a dedicated bridge network:</p>
 
@@ -639,61 +633,15 @@
     </div>
     
 <h3 id="step-2-disable-csrf-and-host-header-validation-in-qbittorrent">Step 2: Disable CSRF and Host Header Validation in qBittorrent</h3>
-<ol class="steps-list">
-
-        <li class="step-item" id="step-1">
-          <div class="step-number">1</div>
-          <div class="step-body">
-            <h4 id="step-1-heading">Step 1</h4>
-            Open the qBittorrent WebUI in your browser (<code>http://HOST_IP:8080</code>).
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-2">
-          <div class="step-number">2</div>
-          <div class="step-body">
-            <h4 id="step-2-heading">Step 2</h4>
-            Navigate to <strong>Options</strong> (gear icon or <code>Alt+O</code>) &gt; <strong>Web UI</strong> tab.
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-3">
-          <div class="step-number">3</div>
-          <div class="step-body">
-            <h4 id="step-3-heading">Step 3</h4>
-            In the <strong>Security</strong> section, uncheck:<ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="enable-cross-site-request-forgery-csrf-protection">
-          <div class="step-number">4</div>
-          <div class="step-body">
-            <h4 id="enable-cross-site-request-forgery-csrf-protection-heading">Enable Cross-Site Request Forgery (CSRF) protection</h4>
-            .
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="enable-host-header-validation">
-          <div class="step-number">5</div>
-          <div class="step-body">
-            <h4 id="enable-host-header-validation-heading">Enable Host header validation</h4>
-            .</li>
+<ol>
+<li>Open the qBittorrent WebUI in your browser (<code>http://HOST_IP:8080</code>).</li>
+<li>Navigate to <strong>Options</strong> (gear icon or <code>Alt+O</code>) &gt; <strong>Web UI</strong> tab.</li>
+<li>In the <strong>Security</strong> section, uncheck:<ul>
+<li><strong>Enable Cross-Site Request Forgery (CSRF) protection</strong>.</li>
+<li><strong>Enable Host header validation</strong>.</li>
 </ul>
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-6">
-          <div class="step-number">6</div>
-          <div class="step-body">
-            <h4 id="step-6-heading">Step 6</h4>
-            In the field <strong>Bypass authentication for clients on local subnets</strong>, enter Docker&#39;s internal subnet pools:
+</li>
+<li>In the field <strong>Bypass authentication for clients on local subnets</strong>, enter Docker&#39;s internal subnet pools:
     <div class="code-container">
       <div class="code-header">
         <div class="code-header-left">
@@ -716,19 +664,8 @@
 </code></pre>
     </div>
     
-
-          </div>
-        </li>
-        
-
-        <li class="step-item" id="step-7">
-          <div class="step-number">7</div>
-          <div class="step-body">
-            <h4 id="step-7-heading">Step 7</h4>
-            Save your settings. If the WebUI is inaccessible, stop the container and edit <code>qBittorrent.conf</code> directly:
-          </div>
-        </li>
-        
+</li>
+<li>Save your settings. If the WebUI is inaccessible, stop the container and edit <code>qBittorrent.conf</code> directly:</li>
 </ol>
 
     <div class="code-container">

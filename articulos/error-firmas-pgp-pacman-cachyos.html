@@ -347,8 +347,15 @@
         </li>
       
         <li class="toc-item">
-          <a href="#preguntas-frecuentes-faq" class="toc-link">
+          <a href="#verificacion-de-firmas-y-diagnostico-de-mirrors-en-cachyos" class="toc-link">
             <span class="toc-number">03</span>
+            <span class="toc-text">Verificación de Firmas y Diagnóstico de Mirrors en CachyOS</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes-faq" class="toc-link">
+            <span class="toc-number">04</span>
             <span class="toc-text">Preguntas Frecuentes (FAQ)</span>
           </a>
         <ul class="toc-sublist">
@@ -369,6 +376,13 @@
           </li>
         
         </ul>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#referencias-oficiales-y-guias-relacionadas" class="toc-link">
+            <span class="toc-number">05</span>
+            <span class="toc-text">Referencias Oficiales y Guías Relacionadas</span>
+          </a>
         </li>
       
         </ul>
@@ -527,11 +541,48 @@ timedatectl <span class="tok-prop">status</span>
         </li>
         
 </ol>
-<h2 id="preguntas-frecuentes-faq">❓ Preguntas Frecuentes (FAQ)</h2>
+<h2 id="verificacion-de-firmas-y-diagnostico-de-mirrors-en-cachyos">Verificación de Firmas y Diagnóstico de Mirrors en CachyOS</h2>
+<p>Tras repoblar el llavero, conviene verificar que el archivo <code>/etc/pacman.conf</code> mantiene el nivel de verificación estricto y que ningún mirror regional sirve metadatos desincronizados o incompletos:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">grep</span> <span class="tok-prop">-E</span> <span class="tok-cmt">&#39;^(SigLevel|Include)&#39; /etc/pacman.conf</span>
+<span class="tok-kw">sudo</span> <span class="tok-kw">pacman</span> <span class="tok-prop">-Syy</span> <span class="tok-prop">--debug</span> <span class="tok-num">2</span>&gt;&amp;<span class="tok-num">1</span> | <span class="tok-kw">grep</span> <span class="tok-prop">-iE</span> <span class="tok-cmt">&#39;signature|gpg|error&#39; | head -n 30</span>
+<span class="tok-kw">ls</span> <span class="tok-prop">-la</span> /etc/<span class="tok-kw">pacman</span>.d/gnupg/
+</code></pre>
+    </div>
+    
+<p>En instalaciones basadas en CachyOS, si <code>pacman</code> informa <code>invalid or corrupted package (PGP signature)</code> únicamente con paquetes de repositorios optimizados (<code>cachyos-v3</code>, <code>cachyos-znver4</code> o <code>cachyos-extra-v3</code>), el problema suele ser una rotación reciente de claves de compilación o un mirror desactualizado. Ordena los mirrors antes de reintentar con <code>sudo cachyos-rate-mirrors</code> y reinstala explícitamente <code>cachyos-keyring</code> y <code>archlinux-keyring</code>.</p>
+<p>Si recibes <code>marginal trust</code> o <code>unknown trust</code> en un equipo que lleva semanas apagado, el reloj del hardware o una clave revocada suele estar detrás; sincroniza primero la hora con <code>timedatectl status</code> (confirmando <code>System clock synchronized: yes</code>) y después actualiza solo los paquetes keyring antes de ejecutar la actualización completa.</p>
+<h2 id="preguntas-frecuentes-faq">Preguntas Frecuentes (FAQ)</h2>
 <h3 id="por-que-pacman-key-refresh-keys-tarda-tanto-o-da-timeout">¿Por qué pacman-key --refresh-keys tarda tanto o da timeout?</h3>
 <p>Los servidores de claves de Ubuntu o MIT a menudo sufren congestión o bloqueos de firewall en el puerto 11371. Si falla, utiliza el servidor de claves de Arch añadiendo el parámetro: <code>sudo pacman-key --refresh-keys --keyserver hkps://keyserver.ubuntu.com</code>.</p>
 <h3 id="que-hago-si-un-paquete-especifico-sigue-dando-error-de-firma-tras-repoblar">¿Qué hago si un paquete específico sigue dando error de firma tras repoblar?</h3>
 <p>Puedes forzar la descarga de la base de datos con <code>sudo pacman -Syy</code> y verificar si ese paquete en particular fue marcado como huérfano en los repositorios de CachyOS.</p>
+<h2 id="referencias-oficiales-y-guias-relacionadas">Referencias Oficiales y Guías Relacionadas</h2>
+<ul>
+<li>Guía relacionada: <a href="/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html">Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan</a></li>
+<li>Guía relacionada: <a href="/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html">Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)</a></li>
+<li>Guía relacionada: <a href="/articulos/error-nvidia-nvml-driver-library-version-mismatch.html">Solución Error Nvidia NVML: Driver/library version mismatch en Linux</a></li>
+<li>Documentación oficial: <a href="https://wiki.archlinux.org/title/Pacman/Package_signing">Arch Wiki: Pacman / Package signing</a></li>
+<li>Documentación oficial: <a href="https://wiki.cachyos.org/">Wiki oficial de CachyOS</a></li>
+</ul>
 
 
           <!-- Prevention Callout Card -->

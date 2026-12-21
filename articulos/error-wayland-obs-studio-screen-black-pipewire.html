@@ -128,6 +128,30 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "¿Por qué funciona la captura de pantalla en Chromium/Firefox pero OBS sigue en negro?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Si OBS está ejecutándose sobre Xwayland en lugar de Wayland nativo (o es una compilación sin soporte PipeWire), no negocia correctamente el flujo DMA-BUF con el portal. Lánzalo con QT_QPA_PLATFORM=wayland obs y confirma que el menú muestra la fuente Captura de pantalla (PipeWire)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "¿Es normal que OBS vuelva a pedir permiso de pantalla tras cada reinicio?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "En la mayoría de compositores Wayland sí, aunque versiones recientes de KDE Plasma, GNOME y xdg-desktop-portal-hyprland soportan tokens de restauración de sesión (restore_token) dentro de OBS Studio 30+."
+      }
+    }
+  ]
+}
+  </script>
     
 </head>
 <body>
@@ -333,6 +357,45 @@
           </a>
         </li>
       
+        <li class="toc-item">
+          <a href="#verificacion-del-portal-activo-y-depuracion-en-consola" class="toc-link">
+            <span class="toc-number">03</span>
+            <span class="toc-text">Verificación del Portal Activo y Depuración en Consola</span>
+          </a>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#preguntas-frecuentes" class="toc-link">
+            <span class="toc-number">04</span>
+            <span class="toc-text">Preguntas Frecuentes</span>
+          </a>
+        <ul class="toc-sublist">
+
+          <li class="toc-subitem">
+            <a href="#por-que-funciona-la-captura-de-pantalla-en-chromiumfirefox-pero-obs-sigue-en-negro" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Por qué funciona la captura de pantalla en Chromium/Firefox pero OBS sigue en negro?</span>
+            </a>
+          </li>
+        
+
+          <li class="toc-subitem">
+            <a href="#es-normal-que-obs-vuelva-a-pedir-permiso-de-pantalla-tras-cada-reinicio" class="toc-sublink">
+              <span class="toc-subicon" aria-hidden="true">↳</span>
+              <span class="toc-subtext">¿Es normal que OBS vuelva a pedir permiso de pantalla tras cada reinicio?</span>
+            </a>
+          </li>
+        
+        </ul>
+        </li>
+      
+        <li class="toc-item">
+          <a href="#referencias-oficiales-y-guias-relacionadas" class="toc-link">
+            <span class="toc-number">05</span>
+            <span class="toc-text">Referencias Oficiales y Guías Relacionadas</span>
+          </a>
+        </li>
+      
         </ul>
       </div>
     </nav>
@@ -462,6 +525,71 @@ flatpak override <span class="tok-prop">--user</span> <span class="tok-prop">--s
         </li>
         
 </ol>
+<h2 id="verificacion-del-portal-activo-y-depuracion-en-consola">Verificación del Portal Activo y Depuración en Consola</h2>
+<p>Cuando la ventana de selección no aparece o la captura sigue negra tras reiniciar <code>pipewire</code>, consulta el estado exacto de los servicios de usuario y verifica qué backend está registrando D-Bus:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">BASH</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code><span class="tok-kw">systemctl</span> <span class="tok-prop">--user</span> <span class="tok-prop">status</span> xdg-desktop-portal pipewire wireplumber <span class="tok-prop">--no-pager</span>
+<span class="tok-kw">journalctl</span> <span class="tok-prop">--user</span> <span class="tok-prop">-u</span> xdg-desktop-portal <span class="tok-prop">-n</span> <span class="tok-num">30</span> <span class="tok-prop">--no-pager</span>
+</code></pre>
+    </div>
+    
+<p>Si en los logs aparecen errores como <code>No backend available</code> o conflictos entre <code>xdg-desktop-portal-gnome</code> y <code>xdg-desktop-portal-hyprland</code>, crea o edita <code>~/.config/xdg-desktop-portal/portals.conf</code> fijando explícitamente el backend de tu escritorio:</p>
+
+    <div class="code-container">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="code-dots" aria-hidden="true">
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+            <span class="code-dot"></span>
+          </div>
+          <span class="code-lang">INI</span>
+        </div>
+        <button class="copy-btn" type="button" aria-label="Copiar código al portapapeles" data-copy-label="Copiar" data-copied-label="Copiado">
+          <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="copy-text">Copiar</span>
+        </button>
+      </div>
+      <pre class="formatted-pre"><code>[preferred]
+<span class="tok-kw">default</span>=hyprland;gtk
+</code></pre>
+    </div>
+    
+<p><em>(Sustituye <code>hyprland</code> por <code>kde</code>, <code>gnome</code> o <code>wlr</code> según corresponda).</em> En sistemas con GPU NVIDIA bajo Wayland, también conviene verificar que <code>nvidia-drm.modeset=1</code> esté activo (<code>cat /sys/module/nvidia_drm/parameters/modeset</code> debe devolver <code>Y</code>), ya que sin DRM KMS la captura DMA-BUF de PipeWire entrega fotogramas negros.</p>
+<h2 id="preguntas-frecuentes">Preguntas Frecuentes</h2>
+<h3 id="por-que-funciona-la-captura-de-pantalla-en-chromiumfirefox-pero-obs-sigue-en-negro">¿Por qué funciona la captura de pantalla en Chromium/Firefox pero OBS sigue en negro?</h3>
+<p>Si OBS está ejecutándose sobre Xwayland en lugar de Wayland nativo (o es una compilación sin soporte PipeWire), no negocia correctamente el flujo DMA-BUF con el portal. Lánzalo con <code>QT_QPA_PLATFORM=wayland obs</code> y confirma que el menú muestra la fuente <strong>Captura de pantalla (PipeWire)</strong>.</p>
+<h3 id="es-normal-que-obs-vuelva-a-pedir-permiso-de-pantalla-tras-cada-reinicio">¿Es normal que OBS vuelva a pedir permiso de pantalla tras cada reinicio?</h3>
+<p>En la mayoría de compositores Wayland sí, aunque versiones recientes de KDE Plasma, GNOME y <code>xdg-desktop-portal-hyprland</code> soportan tokens de restauración de sesión (<code>restore_token</code>) dentro de OBS Studio 30+.</p>
+<h2 id="referencias-oficiales-y-guias-relacionadas">Referencias Oficiales y Guías Relacionadas</h2>
+<ul>
+<li>Guía relacionada: <a href="/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html">Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)</a></li>
+<li>Guía relacionada: <a href="/articulos/error-proton-wayland-fractional-scaling-mouse-cursor.html">Cómo solucionar problemas de cursor desalineado y escalado en juegos con Proton en Wayland</a></li>
+<li>Guía relacionada: <a href="/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html">Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan</a></li>
+<li>Documentación oficial: <a href="https://obsproject.com/kb/linux-installation">Base de conocimiento de OBS Studio en Linux</a></li>
+<li>Documentación oficial: <a href="https://wiki.archlinux.org/title/PipeWire">Arch Wiki: PipeWire</a></li>
+</ul>
 
 
           <!-- Prevention Callout Card -->

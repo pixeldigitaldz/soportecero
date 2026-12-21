@@ -225,3 +225,11 @@ for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" https://midominio.
 ```
 
 El bucle de prueba envía 20 peticiones consecutivas e imprime únicamente el código HTTP devuelto (`%{http_code}`). Si todas las peticiones retornan `200` y el archivo `error.log` permanece en silencio sin trazas de `connect() failed`, la arquitectura de proxy inverso queda validada y blindada para tráfico en producción.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error 502 Bad Gateway en Cloudflare Tunnel (cloudflared)](/articulos/error-502-bad-gateway-cloudflare-tunnel-cloudflared.html)
+- Guía relacionada: [Error 522 Cloudflare Connection Timed Out en Nginx y UFW](/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html)
+- Guía relacionada: [Error Certbot 'Failed authorization procedure (http-01)](/articulos/error-certbot-failed-authorization-procedure-http-01.html)
+- Documentación oficial: [Módulo HTTP Upstream de Nginx](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)
+- Documentación oficial: [Solución de errores 5xx en Cloudflare](https://developers.cloudflare.com/support/troubleshooting/cloudflare-errors/troubleshooting-cloudflare-5xx-errors/)

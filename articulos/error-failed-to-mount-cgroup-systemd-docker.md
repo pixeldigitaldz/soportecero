@@ -143,3 +143,11 @@ No. Upstream Linux, Kubernetes y las principales distribuciones han declarado cg
 
 ### ¿Por qué falla systemd al ejecutarse dentro de un contenedor Docker?
 Para ejecutar systemd como proceso PID 1 dentro de un contenedor (por ejemplo, para pruebas de Ansible), debes montar el cgroup del host en modo lectura/escritura (`-v /sys/fs/cgroup:/sys/fs/cgroup:rw`) y pasar el parámetro `--cgroupns host`.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error Docker: failed to create shim task: OCI runtime create failed](/articulos/error-docker-failed-to-create-shim-task-oci-runtime-create-failed.html)
+- Guía relacionada: [Error Out of Memory OOM Killer en Linux y Systemd Cómo Diagnosticar y Evitar Caídas](/articulos/error-systemd-oom-killer-memory-leak-linux.html)
+- Guía relacionada: [Cómo solucionar el error 'VM is locked (backup/snapshot)' en Proxmox VE](/articulos/solucion-error-proxmox-vm-is-locked-backup-snapshot.html)
+- Documentación oficial: [Control de recursos en systemd (freedesktop.org)](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)
+- Documentación oficial: [Documentación oficial de Docker Engine run](https://docs.docker.com/engine/reference/run/)

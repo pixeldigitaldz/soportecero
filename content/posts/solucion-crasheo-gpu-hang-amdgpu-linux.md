@@ -27,7 +27,7 @@ Este error ocurre cuando un trabajo gráfico encolado en los anillos de ejecuci�
 | **Gestión agresiva de frecuencias dinámicas (DPM) provocando cuelgues del anillo gfx** | Establecer el perfil de energía de la GPU en modo de rendimiento estable (`amdgpu.ppfeaturemask=0xffffffff`) y desactivar estados de suspensión profunda |
 | **Conflicto de compilación de shaders en el driver Vulkan RADV** | Forzar el uso del compilador ACO de Mesa mediante la variable de entorno `RADV_DEBUG=nofastclears` o actualizar a la versión más reciente de controladores Mesa |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Confirmar el error exacto en los registros del Kernel
 
@@ -112,3 +112,11 @@ En la inmensa mayoría de casos (más del 95%), este problema es estrictamente d
 
 ### ¿Ocurre este problema tanto en Wayland como en X11?
 Sí, aunque en entornos Wayland recientes el uso de *Explicit Sync* (sincronización explícita introducida en Linux 6.8+ y Wayland Protocols 1.34) ha reducido drásticamente los cuelgues causados por sincronización implícita en controladores Mesa.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo solucionar el crasheo VK_ERROR_DEVICE_LOST en juegos Vulkan y Proton](/articulos/error-game-crash-vk-error-device-lost-vulkan.html)
+- Guía relacionada: [Optimización Profunda de Latencia y Frametime en Linux: Configuración de Parámetros del Kernel (sysctl), ZRAM con Zstd y Variables Proton/Vulkan](/articulos/optimizacion-avanzada-linux-gaming-frametime-kernel-gamemode-zram.html)
+- Guía relacionada: [Parpadeo y Stuttering con NVIDIA en Wayland (Linux Gaming)](/articulos/solucion-stuttering-nvidia-wayland-explicit-sync.html)
+- Documentación oficial: [Documentación oficial del driver AMDGPU (Kernel Linux)](https://www.kernel.org/doc/html/latest/gpu/amdgpu/index.html)
+- Documentación oficial: [Repositorio oficial de VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton)

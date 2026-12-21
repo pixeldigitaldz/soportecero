@@ -154,3 +154,11 @@ No. Cada paquete `keepalive@openssh.com` consume unas decenas de bytes por minut
 * Incluye `ServerAliveInterval 60` y `ServerAliveCountMax 3` en el bloque `Host *` de `~/.ssh/config` al configurar cualquier máquina nueva.
 * Ejecuta siempre `sudo sshd -t` y `sudo sshd -T` tras modificar `sshd_config` para validar sintaxis y prioridad de archivos en `sshd_config.d/`.
 * Trabaja dentro de `tmux` antes de aplicar reglas de firewall o actualizaciones de sistema para que un corte físico de red nunca aborte el proceso a mitad.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Cómo solucionar el error SSH Connection Refused (Puerto 22) en Linux](/articulos/error-ssh.html)
+- Guía relacionada: [Error 522 Cloudflare Connection Timed Out en Nginx y UFW](/articulos/error-cloudflare-522-connection-timed-out-nginx-ufw.html)
+- Guía relacionada: [Solución Error Too many open files en Linux, Systemd y Docker (ulimit y LimitNOFILE)](/articulos/error-linux-too-many-open-files-ulimit.html)
+- Documentación oficial: [Manual oficial de ssh_config (OpenBSD)](https://man.openbsd.org/ssh_config)
+- Documentación oficial: [Manual oficial de sshd_config (OpenBSD)](https://man.openbsd.org/sshd_config)

@@ -21,7 +21,7 @@ El error más grave en la gestión de servidores locales o domésticos es no dis
 | **Cronjob no ejecuta por rutas relativas o variables de entorno** | Especificar rutas absolutas en el script (`/bin/tar`, `/usr/bin/crontab`) |
 | **Permisos insuficientes en el directorio de destino** | Asegurar permisos de escritura con `chmod 755` o ejecutar cron como root |
 
-## 🚀 Cómo solucionar el error paso a paso
+## Cómo solucionar el error paso a paso
 
 ### Paso 1: Escribir el script de empaquetado en Bash
 Crea un script en tu directorio de usuario que automatice la compresión de los datos agregando la fecha del día al nombre del archivo resultante:
@@ -86,7 +86,15 @@ Es un comportamiento de seguridad estándar de GNU `tar` al comprimir rutas abso
 ### ¿Puedo respaldar bases de datos MySQL o SQLite activas solo con `tar`?
 No es recomendable copiar archivos vivos de bases de datos mientras reciben escrituras. Antes de invocar `tar`, genera un volcado consistente con `mysqldump`, `pg_dump` o `sqlite3 ... ".backup"` y comprime ese dump resultante.
 
-## 🛡️ Consejo de Prevención
+## Consejo de Prevención
 
 Prácticas de seguridad recomendadas:
 - No almacenes de forma exclusiva los archivos de respaldo comprimidos dentro de la misma unidad física del servidor de producción. Si el disco duro sufre un colapso mecánico general, perderás tanto los datos en producción como los respaldos. Configura siempre una tarea secundaria en tu script que replique el archivo empaquetado hacia un almacenamiento en la nube, un servidor secundario local o un NAS externo mediante utilidades de transmisión seguras como `rsync` o `rclone`.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [¿Por qué no se ejecuta mi tarea de Cron? Diagnóstico paso a paso](/articulos/error-cron-job-not-running.html)
+- Guía relacionada: [Cómo solucionar el error 'VM is locked (backup/snapshot)' en Proxmox VE](/articulos/solucion-error-proxmox-vm-is-locked-backup-snapshot.html)
+- Guía relacionada: [Cómo reparar una base de datos SQLite corrupta en Sonarr o Radarr](/articulos/error-sqlite-corrupt-sonarr.html)
+- Documentación oficial: [Manual oficial de GNU tar](https://www.gnu.org/software/tar/manual/tar.html)
+- Documentación oficial: [Manual oficial crontab(5) (man7.org)](https://man7.org/linux/man-pages/man5/crontab.5.html)

@@ -91,3 +91,11 @@ Porque `Array.prototype.forEach` no espera las promesas devueltas por el callbac
 ## Prevención
 - **Linter de promesas:** Habilita la regla `@typescript-eslint/no-floating-promises` en ESLint para advertir automáticamente sobre promesas no resueltas en tiempo de desarrollo.
 - **Manejo de timeouts:** Configura tiempos límite de respuesta en tus clientes de base de datos para evitar que un bloqueo de red deje las solicitudes colgadas indefinidamente.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Solución Error Next.js ReferenceError: document is not defined (App Router y SSR)](/articulos/error-nextjs-referenceerror-document-is-not-defined.html)
+- Guía relacionada: [Cómo solucionar el error Unhandled Promise Rejection en React y Async/Await](/articulos/error-react-unhandled-rejection-async-await.html)
+- Guía relacionada: [Error JavaScript Heap Out of Memory en Node.js, Vite y Next.js](/articulos/error-javascript-heap-out-of-memory-nodejs-build.html)
+- Documentación oficial: [Documentación oficial de API Routes en Next.js](https://nextjs.org/docs/pages/building-your-application/routing/api-routes)
+- Documentación oficial: [Guía oficial de Fetch API en MDN](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)

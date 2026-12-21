@@ -516,7 +516,7 @@ function postProcessHtml(rawHtml, lang = 'es', includeAds = ENABLE_ADSENSE) {
     const olMatch = solutionContent.match(/<ol[^>]*>([\s\S]*?)<\/ol>/i);
     const h3Matches = [...solutionContent.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3|$)/gi)];
 
-    if (olMatch) {
+    if (olMatch && !/<(?:ul|ol)\b/i.test(olMatch[1])) {
       const olContent = olMatch[1];
       const rawLis = olContent.split(/<li[^>]*>/i).slice(1);
       
@@ -566,7 +566,7 @@ function postProcessHtml(rawHtml, lang = 'es', includeAds = ENABLE_ADSENSE) {
           </svg>
           ${solTitle}
         </h2>\n${newSolutionContent}`);
-    } else if (h3Matches.length > 0) {
+    } else if (!olMatch && h3Matches.length > 0) {
       let stepIndex = 1;
       const formattedSteps = h3Matches.map(m => {
         const rawTitle = m[1].replace(/<[^>]*>/g, '').trim();

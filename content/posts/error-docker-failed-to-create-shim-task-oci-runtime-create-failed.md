@@ -237,3 +237,11 @@ Porque el proceso del contenedor nunca llega a iniciarse. El fallo ocurre en la 
 
 ### ¿Cuál es la diferencia entre la sintaxis Shell y la sintaxis Exec en ENTRYPOINT?
 La sintaxis Exec (`["binario", "arg1"]`) ejecuta el comando directamente como PID 1 en el contenedor, permitiendo la recepción limpia de señales UNIX (`SIGTERM`, `SIGINT`). La sintaxis Shell (`ENTRYPOINT binario arg1`) envuelve el comando en `/bin/sh -c`, lo que requiere que `/bin/sh` exista obligatoriamente en la imagen.
+
+## Referencias Oficiales y Guías Relacionadas
+
+- Guía relacionada: [Error: Failed to mount cgroup cgroup2 o systemd en Docker y Linux](/articulos/error-failed-to-mount-cgroup-systemd-docker.html)
+- Guía relacionada: [Solución Error Docker network has active endpoints al Eliminar Redes o Usar Compose](/articulos/error-docker-network-has-active-endpoints.html)
+- Guía relacionada: [Error ''failed to solve: process did not complete successfully'' en Docker Build](/articulos/error-docker-failed-to-solve-process-did-not-complete-successfully.html)
+- Documentación oficial: [Documentación oficial de Docker Engine run](https://docs.docker.com/engine/reference/run/)
+- Documentación oficial: [Control de recursos en systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html)
